@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install -r backend/requirements.txt
       - run: python -m unittest discover -s backend/tests -v
 
   frontend:
@@ -39,31 +39,30 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
-      - run: npm run build
+      - run: npm run build:cloudflare
 
   deploy:
-    name: Deploy verified source to Vercel
+    name: Deploy verified source to Cloudflare
     needs: [backend, frontend]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.VERCEL_DEPLOY_ENABLED == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: production
     env:
-      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: bda66ee4a2c1cc065f48a84905ed5e60
+      DEPLOY_COMMIT: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm install --global vercel
-      - name: Pull production configuration
-        run: vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
-      - name: Build deployment
-        run: vercel build --prod --token "$VERCEL_TOKEN"
+          cache: npm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:cloudflare
       - name: Deploy and smoke test
-        shell: bash
         run: |
-          deployment_url=$(vercel deploy --prebuilt --prod --token "$VERCEL_TOKEN")
-          printf 'Deployment: %s\n' "$deployment_url" >> "$GITHUB_STEP_SUMMARY"
-          curl --fail --retry 3 --retry-delay 3 "$deployment_url/api/health"
+          uv run --group dev pywrangler deploy --var DEPLOY_COMMIT:$DEPLOY_COMMIT
+          curl --fail --retry 3 --retry-delay 3 https://ensf519-northline.umar5426.workers.dev/api/health

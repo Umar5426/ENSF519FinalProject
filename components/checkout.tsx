@@ -151,7 +151,7 @@ export function CheckoutPage() {
                 }),
               );
               await store.refreshBag();
-              router.push(`/orders/${order.id}?new=true`);
+              router.push(`/orders?id=${encodeURIComponent(order.id)}&new=true`);
             } catch (e) {
               setFormError((e as Error).message);
             } finally {

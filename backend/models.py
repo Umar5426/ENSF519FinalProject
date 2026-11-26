@@ -30,6 +30,10 @@ class Register(Login):
         return value
 
 
+class AdminSetup(Register):
+    setup_token: str = Field(min_length=32, max_length=128)
+
+
 class CartLine(Input):
     product_id: str = Field(max_length=80)
     size: str = Field(min_length=1, max_length=30)

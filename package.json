@@ -7,6 +7,8 @@
     "dev:web": "next dev --hostname 0.0.0.0",
     "dev:api": "python -m uvicorn backend.main:app --reload --port 8000",
     "build": "next build",
+    "build:cloudflare": "CLOUDFLARE_BUILD=1 next build && node scripts/prepare-cloudflare.mjs",
+    "deploy:cloudflare": "npm run build:cloudflare && uv run --group dev pywrangler deploy",
     "start": "next start --hostname 0.0.0.0",
     "typecheck": "next typegen && tsc --noEmit",
     "test:api": "python -m unittest discover -s backend/tests -v",
@@ -14,16 +16,17 @@
     "db:admin": "python -m backend.manage admin"
   },
   "dependencies": {
+    "lucide-react": "^0.468.0",
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "lucide-react": "^0.468.0"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "wrangler": "^4.168.0"
   },
   "engines": {
     "node": ">=22.0.0"

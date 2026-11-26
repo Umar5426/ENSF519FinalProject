@@ -4,7 +4,7 @@ This is a plan for recording actual behavior after deployment. It is not evidenc
 
 ## Prepare
 
-Use a fresh customer account and a separately provisioned admin account. Keep the Vercel URL, repository, a successful CI run, and `/api/health` available. Use sample address details rather than your home address. Record the browser and speak through the interactions if helpful.
+Use a fresh customer account and a separately provisioned admin account. Keep the Cloudflare URL, repository, a successful CI run, and `/api/health` available. Use sample address details rather than your home address. Record the browser and speak through the interactions if helpful.
 
 ## Suggested 5–7 minute recording
 

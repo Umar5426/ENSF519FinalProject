@@ -6,6 +6,15 @@ CREATE TABLE IF NOT EXISTS users (
   role TEXT NOT NULL DEFAULT 'customer' CHECK(role IN ('customer','admin')),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+CREATE TABLE IF NOT EXISTS admin_setup (
+  token_hash TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  expires_at INTEGER NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS consume_admin_setup AFTER INSERT ON users
+WHEN NEW.role='admin'
+BEGIN
+  DELETE FROM admin_setup WHERE email=NEW.email;
+END;
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   expires_at INTEGER NOT NULL

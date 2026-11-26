@@ -2,6 +2,8 @@
 
 A full-stack outdoor equipment store for the ENSF 519 DevOps final project. The app supports customer data entry, validation, persistent records, and create/read/update/delete operations. It uses **Next.js + TypeScript** for the frontend and **Python + FastAPI** for all commerce logic.
 
+Live storefront: https://ensf519-northline.umar5426.workers.dev
+
 ## Run locally
 
 Requires Node.js 22+ and Python 3.12+.
@@ -9,7 +11,7 @@ Requires Node.js 22+ and Python 3.12+.
 ```sh
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
 npm ci
 npm run dev
 ```
@@ -41,54 +43,40 @@ The payment step is deliberately simulated. It never requests card numbers, coll
 
 ## Architecture
 
-```mermaid
-flowchart TD
-  Visitor[Browser] --> Web[Next.js storefront]
-  Visitor --> API[Python FastAPI]
-  Web -. same-origin API requests .-> API
-  API --> Database[(SQLite-compatible database)]
-  Database --> Local[Local SQLite volume]
-  Database --> Cloud[Cloudflare D1 or Turso]
-  Git[GitHub push] --> Tests[API tests and Next.js build]
-  Tests --> Deployment[Vercel deployment]
-```
+The production site runs entirely on Cloudflare. Workers Static Assets serves the exported Next.js storefront. Requests under `/api/*` run the Python FastAPI application through the Workers ASGI adapter, with a native `DB` binding to D1. The frontend and API share one HTTPS origin. Database API tokens are unnecessary in the deployed Worker.
 
-The browser calls `/api/v1/*`. During local development, Next.js proxies those routes to FastAPI on port 8000. On Vercel, `vercel.json` sends them to `api/index.py`, which exports the same Python ASGI application. Both runtimes are deployed from one repository. Secrets stay in the Python runtime, never in `NEXT_PUBLIC_*` variables.
+Local development runs Next.js and FastAPI separately, with Next.js forwarding API requests to port 8000. Local records use SQLite.
 
 Prices use integer cents. Checkout stores an immutable item and address snapshot. One SQL insertion runs validation and inventory/coupon/order-item triggers in the same transaction. A failed stock check rolls back the whole order. Idempotency keys prevent duplicate checkout requests from creating duplicate orders. Cancellation restores inventory once, and the fulfilment state machine prevents reopening cancelled orders.
 
-## Free hosted database
+## Deploy to Cloudflare
 
-The recommended hosted database is **Cloudflare D1**, a managed SQLite-compatible service with a free tier. A Turso database is also supported through the same SQL interface. Production requires a remote database: the application refuses to use temporary Vercel filesystem storage.
+Requires Node.js 22+, Python 3.12+, and [uv](https://docs.astral.sh/uv/). `wrangler.jsonc` selects the `ensf519-northline` Worker and its existing D1 database.
 
-For D1, create a database in your Cloudflare account, then configure these **server-side** Vercel environment variables:
-
-```text
-CLOUDFLARE_ACCOUNT_ID
-CLOUDFLARE_D1_DATABASE_ID
-CLOUDFLARE_API_TOKEN
+```sh
+npm ci
+npm run build:cloudflare
+uv run --group dev pywrangler deploy --dry-run
+npm run deploy:cloudflare
 ```
 
-The token needs D1 read/write access for the selected account. Use a dedicated token, and do not put it in a browser form, public repository, or frontend environment variable. The Python adapter uses the Cloudflare D1 HTTP API. Schema and seed records initialize on the first database connection. Future connections preserve existing products, stock, users, and orders.
+Authenticate Wrangler to the intended Cloudflare account before deploying. `npm run build:cloudflare` creates the static storefront in `out/` and copies only runtime Python modules into `.cloudflare/source/`. Pywrangler installs the Python dependencies for the Workers runtime and packages the API. Build output, credentials, and local databases are ignored by Git.
 
-Alternatively set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. If both providers are configured, D1 takes priority. See [.env.example](.env.example). To provision the admin against the hosted database, configure the same private variables locally and run `npm run db:admin`.
+For a fresh account, create a D1 database, update its identifiers in `wrangler.jsonc`, apply `backend/schema.sql`, and seed the catalog using the database management command with private D1 API credentials. Existing records must be preserved on subsequent deployments. The production database was initialized with all 16 products and `TRAIL10` before deployment.
 
-Official references: [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), [D1 HTTP API](https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/query/), [Turso SQL over HTTP](https://docs.turso.tech/sdk/http/reference), [Vercel Python runtime](https://vercel.com/docs/functions/runtimes/python).
+The primary paths are `/`, `/shop`, `/products?slug=ridgeline-35`, `/account`, `/checkout`, `/orders?id=ORDER_ID`, and `/admin`. Product and order identifiers use query parameters so the storefront can be statically exported. `/api/health` checks D1; `/api/docs` exposes the API reference.
 
-## Deploy to Vercel
+## Administrator access
 
-1. Import this GitHub repository into Vercel using the Next.js framework preset and the repository root directory.
-2. Add one of the hosted database configurations above to Production and Preview. Use a separate preview database when testing changes that mutate data.
-3. Deploy. Check `/api/health`, `/api/docs`, and a complete registration-to-order flow.
-4. Create the hosted administrator through the management command.
+A private, expiring invitation allows the selected store owner to set their own password at `/setup`. The invitation token is passed in the URL fragment, removed from browser history on load, and sent only in the setup request body. Only its SHA-256 digest is stored in D1. Account creation atomically consumes the invitation; invalid, expired, reused, or wrong-email invitations cannot create an administrator. Normal registration always creates customer accounts and cannot claim an email reserved by an active invitation.
 
-Deployment requires access to your Vercel account and a provisioned cloud database. A successful local build alone does not mean a live deployment exists.
+For local development, `npm run db:admin` remains available. No default administrator password is committed. Passwords use salted PBKDF2-SHA256; Workers uses the platform-supported 100,000 iterations, while local Python uses 600,000. Sessions use random HTTP-only, SameSite cookies and HTTPS Secure cookies in production.
 
 ## CI/CD and containers
 
-Every push to `main` and pull request runs the real API integration tests and a TypeScript check/production Next.js build in GitHub Actions. These checks do not require cloud secrets.
+Every push to `main` and every pull request runs the Python integration suite, TypeScript checks, and the Cloudflare production build in GitHub Actions. These verification jobs do not require cloud secrets.
 
-For a test-gated deployment through GitHub Actions, configure repository variables `VERCEL_DEPLOY_ENABLED=true`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, and the repository secret `VERCEL_TOKEN`. The production deployment job depends on both verification jobs and runs an API health smoke test. Until these values are configured, that deployment job is skipped. If Vercel's independent automatic Git deployments are enabled, they are separate from this test-gated job; disable automatic production Git deployments to make this workflow the sole production path.
+The Cloudflare deployment job runs after verification when repository variable `CLOUDFLARE_DEPLOY_ENABLED=true` and secret `CLOUDFLARE_API_TOKEN` are configured. The token must allow Workers deployment and D1 access for the selected account. The job deploys the verified source and checks the public API health endpoint. The initial deployment was performed through the authenticated Cloudflare connection; enabling automatic CI deployment requires configuring that repository secret.
 
 For a container demonstration:
 
@@ -104,7 +92,7 @@ Open http://localhost:8080. Nginx routes web and API requests to separate contai
 ```sh
 python -m unittest discover -s backend/tests -v
 npm run typecheck
-npm run build
+npm run build:cloudflare
 ```
 
 Tests cover account validation, authorization, catalog filtering, bag CRUD, reviews, wishlists, checkout totals, concurrent stock changes, atomic rollback, duplicate checkout requests, order isolation, historical prices, state transitions, cancellation, rate limiting, origin checks, and product administration.

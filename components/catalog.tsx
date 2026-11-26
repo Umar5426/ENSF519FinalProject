@@ -35,7 +35,7 @@ export function ProductCard({ product }: { product: Product }) {
         className={`product-visual category-${categories.indexOf(product.category)}`}
       >
         <Link
-          href={`/products/${product.slug}`}
+          href={`/products?slug=${encodeURIComponent(product.slug)}`}
           aria-label={`View ${product.name}`}
         >
           <img
@@ -90,7 +90,7 @@ export function ProductCard({ product }: { product: Product }) {
             {busy ? "Adding…" : !product.stock ? "Out of stock" : "Add to bag"}
           </button>
           {product.sizes.length > 1 && (
-            <Link href={`/products/${product.slug}`}>Choose your size</Link>
+            <Link href={`/products?slug=${encodeURIComponent(product.slug)}`}>Choose your size</Link>
           )}
         </div>
         {!product.stock && <span className="stock-overlay">Back soon</span>}
@@ -99,7 +99,7 @@ export function ProductCard({ product }: { product: Product }) {
         <span className="product-category">{product.category}</span>
         <div className="product-title-row">
           <h3>
-            <Link href={`/products/${product.slug}`}>{product.name}</Link>
+            <Link href={`/products?slug=${encodeURIComponent(product.slug)}`}>{product.name}</Link>
           </h3>
           <div className="product-price">
             {money(product.price)}

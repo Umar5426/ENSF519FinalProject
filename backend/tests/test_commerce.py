@@ -3,6 +3,8 @@ import concurrent.futures
 import json
 import os
 import tempfile
+import time
+from backend.security import digest
 import unittest
 import uuid
 from fastapi.testclient import TestClient
@@ -240,6 +242,21 @@ class CommerceTests(unittest.TestCase):
         for _ in range(12):
             self.assertEqual(self.client.post("/api/v1/auth/login",json={"email":"no@example.com","password":"NotAPassword1"}).status_code,401)
         self.assertEqual(self.client.post("/api/v1/auth/login",json={"email":"no@example.com","password":"NotAPassword1"}).status_code,429)
+
+    def test_admin_setup_requires_private_token_and_is_consumed_once(self):
+        token = "private-setup-token-" + uuid.uuid4().hex
+        email = "store-owner@example.com"
+        self.db.query("INSERT INTO admin_setup(token_hash,email,expires_at) VALUES(?,?,?)", (digest(token), email, int(time.time()) + 3600))
+        body = {"name": "Store Owner", "email": email, "password": "StorePassword2026"}
+        self.assertEqual(self.client.post("/api/v1/auth/register", json=body).status_code, 409)
+        self.assertEqual(self.client.post("/api/v1/auth/admin-setup", json={**body, "setup_token": "incorrect-token-" + uuid.uuid4().hex}).status_code, 403)
+        self.assertEqual(self.client.post("/api/v1/auth/admin-setup", json={**body, "email": "different@example.com", "setup_token": token}).status_code, 403)
+        created = self.client.post("/api/v1/auth/admin-setup", json={**body, "setup_token": token})
+        self.assertEqual(created.status_code, 201, created.text)
+        self.assertEqual(created.json()["user"]["role"], "admin")
+        self.assertEqual(self.client.get("/api/v1/admin/dashboard").status_code, 200)
+        self.assertEqual(self.db.query("SELECT * FROM admin_setup"), [])
+        self.assertEqual(self.client.post("/api/v1/auth/admin-setup", json={**body, "setup_token": token}).status_code, 403)
 
 
 if __name__ == "__main__":

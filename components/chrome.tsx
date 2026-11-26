@@ -246,14 +246,14 @@ function BagDrawer() {
               {bag.items.map((item) => (
                 <div className="bag-item" key={item.product_id + item.size}>
                   <Link
-                    href={`/products/${item.slug}`}
+                    href={`/products?slug=${encodeURIComponent(item.slug)}`}
                     onClick={() => setBagOpen(false)}
                   >
                     <img src={item.image} alt={item.name} />
                   </Link>
                   <div>
                     <Link
-                      href={`/products/${item.slug}`}
+                      href={`/products?slug=${encodeURIComponent(item.slug)}`}
                       onClick={() => setBagOpen(false)}
                       className="item-name"
                     >

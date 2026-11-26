@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ensf519-northline",
+  "main": ".cloudflare/source/worker.py",
+  "account_id": "bda66ee4a2c1cc065f48a84905ed5e60",
+  "compatibility_date": "2026-11-26",
+  "compatibility_flags": ["python_workers"],
+  "workers_dev": true,
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "404-page"
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "ensf519-northline",
+    "database_id": "2835b6ac-c202-48f1-8375-a62e61adf8fd"
+  }],
+  "observability": { "enabled": true, "traces": { "enabled": true } },
+  "python_modules": { "exclude": ["**/*.pyc", "**/__pycache__/**", "**/tests/**"] }
+}

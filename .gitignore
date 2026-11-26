@@ -13,3 +13,13 @@ __pycache__/
 data/
 coverage/
 test-results/
+
+out/
+.wrangler/
+python_modules/
+.venv-workers/
+.venv-pyodide/
+.dev.vars*
+.cloudflare/
+
+.worker-build/

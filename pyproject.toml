@@ -1,0 +1,8 @@
+[project]
+name = "northline-commerce"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = ["fastapi==0.141.1", "workers-runtime-sdk==1.9.7"]
+
+[dependency-groups]
+dev = ["workers-py==1.17.9"]

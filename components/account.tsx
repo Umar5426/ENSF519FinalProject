@@ -97,7 +97,7 @@ function AccountContent() {
               <strong>{money(order.total)}</strong>
               <Link
                 className="button outline small-button"
-                href={`/orders/${order.id}`}
+                href={`/orders?id=${encodeURIComponent(order.id)}`}
               >
                 View order
               </Link>
