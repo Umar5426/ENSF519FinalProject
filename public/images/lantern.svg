@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-label="lantern product illustration"><defs>
+ <linearGradient id="fabric" x1="0" x2="1" y1="0" y2="0.8"><stop stop-color="#748267"/><stop offset=".5" stop-color="#4d6045"/><stop offset="1" stop-color="#354b34"/></linearGradient>
+ <linearGradient id="dark" x1="0" x2="1"><stop stop-color="#536154"/><stop offset="1" stop-color="#2f3d35"/></linearGradient>
+ <linearGradient id="tan" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#bbaa86"/><stop offset="1" stop-color="#8a785b"/></linearGradient>
+ <linearGradient id="orange" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#d4a570"/><stop offset=".4" stop-color="#bd8651"/><stop offset="1" stop-color="#9d6237"/></linearGradient>
+ <linearGradient id="cream" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e9e6d8"/><stop offset="1" stop-color="#bfbca7"/></linearGradient>
+ <linearGradient id="teal" x1="0" x2="1"><stop stop-color="#507c72"/><stop offset=".4" stop-color="#2d5d54"/><stop offset="1" stop-color="#163c36"/></linearGradient>
+ <filter id="shadow" x="-60%" y="-50%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+ <pattern id="weave" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h4M0 2h4" stroke="#ffffff" stroke-width=".3" opacity=".1"/></pattern>
+ <pattern id="knit" width="9" height="10" patternUnits="userSpaceOnUse"><path d="M4 0v10M0 4l4 4 4-4" fill="none" stroke="#795b31" stroke-width=".8" opacity=".3"/></pattern>
+ </defs><ellipse cx="200" cy="337" rx="70" ry="8" fill="#25341d" opacity=".17" filter="url(#shadow)"/><g transform="rotate(-6 200 215)"><path d="M163 128V90q37-51 74 0v38" fill="none" stroke="#445b3a" stroke-width="9"/><path d="M146 148q54-22 108 0l-5 136q-49 20-98 0z" fill="#e7dbb6" stroke="#a8b09a" stroke-width="1.5"/><path d="M162 157q38-11 76 0l-4 112q-34 12-68 0z" fill="#faf0c9"/><path d="M179 159v108m21-110v114m21-112v108" stroke="#ead59e" stroke-width="2"/><path d="M145 146q55-37 110 0v17q-56-15-110 0z" fill="url(#fabric)"/><path d="M149 277q52 16 103-2l1 28q-52 25-105 0z" fill="url(#fabric)"/><path d="M151 303q49 16 100 0" fill="none" stroke="#82906f" stroke-width="2"/><circle cx="200" cy="290" r="7" fill="#2a402e"/><path d="M200 285v5m-4-2a5 5 0 1 0 8 0" fill="none" stroke="#c6cfb2" stroke-width="1"/></g></svg>

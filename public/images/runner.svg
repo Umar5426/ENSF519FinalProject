@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-label="runner product illustration"><defs>
+ <linearGradient id="fabric" x1="0" x2="1" y1="0" y2="0.8"><stop stop-color="#748267"/><stop offset=".5" stop-color="#4d6045"/><stop offset="1" stop-color="#354b34"/></linearGradient>
+ <linearGradient id="dark" x1="0" x2="1"><stop stop-color="#536154"/><stop offset="1" stop-color="#2f3d35"/></linearGradient>
+ <linearGradient id="tan" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#bbaa86"/><stop offset="1" stop-color="#8a785b"/></linearGradient>
+ <linearGradient id="orange" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#d4a570"/><stop offset=".4" stop-color="#bd8651"/><stop offset="1" stop-color="#9d6237"/></linearGradient>
+ <linearGradient id="cream" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e9e6d8"/><stop offset="1" stop-color="#bfbca7"/></linearGradient>
+ <linearGradient id="teal" x1="0" x2="1"><stop stop-color="#507c72"/><stop offset=".4" stop-color="#2d5d54"/><stop offset="1" stop-color="#163c36"/></linearGradient>
+ <filter id="shadow" x="-60%" y="-50%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+ <pattern id="weave" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h4M0 2h4" stroke="#ffffff" stroke-width=".3" opacity=".1"/></pattern>
+ <pattern id="knit" width="9" height="10" patternUnits="userSpaceOnUse"><path d="M4 0v10M0 4l4 4 4-4" fill="none" stroke="#795b31" stroke-width=".8" opacity=".3"/></pattern>
+ </defs><ellipse cx="208" cy="322" rx="111" ry="8" fill="#25341d" opacity=".17" filter="url(#shadow)"/><g transform="rotate(-11 200 240)"><path d="m98 213 23-37 40 13 33-23 30 24 30 35 48 12q18 5 23 27l-6 20-192 7-34-17z" fill="url(#cream)" stroke="#9d9d85" stroke-width="1.3"/><path d="m95 254 36 15 188-2-2 24-181 10-41-18z" fill="#8b937e"/><path d="m96 273 37 14 183-7" fill="none" stroke="#394c3c" stroke-width="8"/><path d="m122 213 27 47 50-18 20-38 28 39 44-5" stroke="#78846c" stroke-width="15" fill="none"/><path d="m192 187 24-7m-18 18 26-6m-20 17 29-7m-18 18 27-6" stroke="#ded7be" stroke-width="4"/><path d="m270 240 34 3 13 22-55 2z" fill="#a5aa93"/><path d="m111 225 10 22m15-35 13 23m10-13 9 18" stroke="#7f8c73" stroke-width="1.5"/></g></svg>
