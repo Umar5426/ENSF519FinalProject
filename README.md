@@ -1,5 +1,7 @@
 # Northline Supply Co.
 
+**WATCH THE RECORDING HERE: https://www.youtube.com/watch?v=vcYTAIXLGC8&feature=youtu.be**
+
 A full-stack outdoor equipment store for the ENSF 519 DevOps final project. The app supports customer data entry, validation, persistent records, and create/read/update/delete operations. It uses **Next.js + TypeScript** for the frontend and **Python + FastAPI** for all commerce logic.
 
 Live storefront: https://ensf519-northline.umar5426.workers.dev
