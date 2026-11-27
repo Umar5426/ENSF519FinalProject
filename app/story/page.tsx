@@ -6,7 +6,7 @@ export default function Story() {
   return (
     <>
       <section className="story-hero container">
-        <span className="eyebrow">BASED IN CALGARY. AT HOME OUT THERE.</span>
+        <span className="eyebrow">INSPIRED BY CALGARY AND THE ROCKIES.</span>
         <h1>
           Some things are better
           <br />
@@ -23,17 +23,16 @@ export default function Story() {
         />
       </section>
       <section className="story-copy container">
-        <span className="eyebrow">THE NORTHLINE WAY</span>
+        <span className="eyebrow">ABOUT THE PROJECT</span>
         <h2>
           Good gear.
           <br />A little more possibility.
         </h2>
         <div>
           <p>
-            Northline started with a simple idea: getting outside should feel
-            like an invitation. You don’t need to summit something, set a
-            record, or have every route figured out. You just need a little
-            curiosity and gear you can count on.
+            This outdoor gear storefront was built by Umar Khan for the ENSF 519
+            final project. The sample catalog lets visitors try browsing
+            products, building a bag, and placing a demo order.
           </p>
           <p>
             Inspired by the foothills and peaks west of Calgary, our collection

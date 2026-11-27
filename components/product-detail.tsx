@@ -65,7 +65,7 @@ export function ProductDetail({ slug }: { slug: string }) {
           className={`detail-visual category-${["Packs", "Footwear", "Apparel", "Camp & sleep", "Accessories"].indexOf(p.category)}`}
         >
           <span className="product-badge">
-            {p.badge || "A NORTHLINE ESSENTIAL"}
+            {p.badge || "OUTDOOR GEAR"}
           </span>
           <img src={p.image} alt={p.name} width={650} height={650} />
           <span className="detail-visual-note">

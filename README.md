@@ -1,8 +1,8 @@
-# Northline Supply Co.
+# ENSF 519 Outdoor Gear Storefront
 
 **WATCH THE RECORDING HERE: https://www.youtube.com/watch?v=vcYTAIXLGC8&feature=youtu.be**
 
-A full-stack outdoor equipment store for the ENSF 519 DevOps final project. The app supports customer data entry, validation, persistent records, and create/read/update/delete operations. It uses **Next.js + TypeScript** for the frontend and **Python + FastAPI** for all commerce logic.
+An outdoor equipment storefront built by Umar Khan for the ENSF 519 DevOps final project. The app supports customer data entry, validation, persistent records, and create/read/update/delete operations. It uses **Next.js + TypeScript** for the frontend and **Python + FastAPI** for all commerce logic.
 
 Live storefront: https://ensf519-northline.umar5426.workers.dev
 
@@ -41,7 +41,7 @@ Sign in with that account and visit `/admin`. There are no hard-coded admin pass
 | Reviews          | Create, edit, and delete your review; aggregate product ratings; verified-order labels based on actual saved orders                               |
 | Store management | Admin-only product creation/editing, stock and price changes, archiving/restoration, order fulfilment, revenue and inventory dashboard, audit log |
 
-The payment step is deliberately simulated. It never requests card numbers, collects money, or ships physical goods. The flat 5% demo tax is illustrative. The product catalog, product stories, and store brand are demonstration content.
+The payment step is deliberately simulated. It never requests card numbers, collects money, or ships physical goods. The flat 5% demo tax is illustrative. The product catalog and product stories are demonstration content.
 
 ## Architecture
 

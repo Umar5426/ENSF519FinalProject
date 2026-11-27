@@ -18,7 +18,7 @@ export default function SetupPage() {
   }, []);
 
   return <div className="container account-page" style={{ maxWidth: 540 }}>
-    <span className="eyebrow">NORTHLINE SUPPLY CO.</span>
+    <span className="eyebrow">ENSF 519 STOREFRONT DEMO</span>
     <h1>Set up your store account.</h1>
     <p className="muted">Choose your password to access the store dashboard. Your private invitation can be used once.</p>
     <form className="form-stack" onSubmit={async event => {

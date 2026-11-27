@@ -5,11 +5,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Northline Supply Co. — Good gear. Great outdoors.",
-    template: "%s | Northline Supply Co.",
+    default: "Outdoor Gear — ENSF 519 Storefront Demo",
+    template: "%s | Outdoor Gear Demo",
   },
   description:
-    "Thoughtfully chosen outdoor gear for the trails, the weekends, and the long way home. Explore Northline Supply Co., based in Calgary, Alberta.",
+    "An outdoor gear storefront demonstration built by Umar Khan for ENSF 519.",
 };
 export default function RootLayout({
   children,

@@ -18,7 +18,7 @@
     <path d="M144 159l-21 6 7 79 18-8M258 159l19 4-2 74-16-3" fill="#3a5035" stroke="#728062" stroke-width="1"/>
     <path d="M157 119l4 47M238 118l-3 47" stroke="#283c29" stroke-width="9"/><rect x="155" y="147" width="12" height="15" rx="2" fill="#26382a"/><rect x="229" y="146" width="12" height="15" rx="2" fill="#26382a"/>
     <path d="M148 278q62 22 116-8" stroke="#2c432c" stroke-width="5" fill="none"/><path d="m144 255-13-2m130-6 18-4" stroke="#242f25" stroke-width="8"/>
-    <rect x="187" y="206" width="35" height="30" rx="2" fill="#344c33"/><g transform="translate(204 217)"><path d="m-9 5 9-12 9 12-5-3-4 2-4-2z" fill="none" stroke="#e2e3cf" stroke-width="1"/><text y="15" font-family="Arial,sans-serif" text-anchor="middle" font-size="4" letter-spacing="1.2" fill="#e2e3cf">NORTHLINE</text></g>
+    <rect x="187" y="206" width="35" height="30" rx="2" fill="#344c33"/><g transform="translate(204 217)"><path d="m-9 5 9-12 9 12-5-3-4 2-4-2z" fill="none" stroke="#e2e3cf" stroke-width="1"/></g>
     <path d="M148 129l5 143m97-142 8 134" stroke="#9aa58a" stroke-width=".5" stroke-dasharray="2 2" fill="none"/>
     <path d="M145 290q61 26 117-8" fill="none" stroke="#76866a" stroke-width="1"/>
     </g></svg>

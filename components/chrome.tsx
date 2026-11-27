@@ -48,10 +48,10 @@ export function Header() {
           >
             <Menu />
           </button>
-          <Link href="/" className="brand" aria-label="Northline home">
+          <Link href="/" className="brand" aria-label="Outdoor Gear home">
             <Mountain size={33} strokeWidth={1.65} />
             <span>
-              NORTHLINE<small>SUPPLY CO.</small>
+              OUTDOOR GEAR<small>ENSF 519</small>
             </span>
           </Link>
           <nav className="desktop-nav" aria-label="Main navigation">
@@ -370,7 +370,7 @@ export function Footer() {
           <Link href="/" className="brand">
             <Mountain size={35} strokeWidth={1.5} />
             <span>
-              NORTHLINE<small>SUPPLY CO.</small>
+              OUTDOOR GEAR<small>ENSF 519</small>
             </span>
           </Link>
           <p>
@@ -406,7 +406,7 @@ export function Footer() {
         </div>
       </div>
       <div className="container footer-bottom">
-        <span>© {new Date().getFullYear()} Northline Supply Co.</span>
+        <span>Umar Khan — ENSF 519 Educational Project</span>
         <span>Academic demo store · No real payments</span>
         <span>CAD $ · English</span>
       </div>

@@ -156,7 +156,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     toast(
       failed.length
         ? `${failed.length} unavailable item(s) could not be added. Please review your bag.`
-        : `Welcome${register ? " to Northline" : " back"}, ${next.name.split(" ")[0]}.`,
+        : `Welcome${register ? "" : " back"}, ${next.name.split(" ")[0]}.`,
       failed.length > 0,
     );
   };

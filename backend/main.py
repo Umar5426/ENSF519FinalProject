@@ -32,7 +32,7 @@ from .models import (
 from .security import digest
 
 app = FastAPI(
-    title="Northline Commerce API",
+    title="ENSF 519 Storefront API",
     version="1.0.0",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",

@@ -33,7 +33,7 @@ export default function Home() {
               Find your next adventure
             </Link>
             <Link href="/story" className="hero-story">
-              Meet Northline
+              About the project
             </Link>
           </div>
           <div className="hero-caption">
@@ -53,7 +53,7 @@ export default function Home() {
         <span>
           For early starts. Unmarked trails. And stories worth bringing home.
         </span>
-        <span className="note-end">THAT’S THE NORTHLINE WAY.</span>
+        <span className="note-end">ENSF 519 STOREFRONT DEMO</span>
       </div>
       <Catalog home />
       <section className="adventure-banner container">
@@ -76,7 +76,7 @@ export default function Home() {
         <div className="banner-pack">
           <img
             src="/images/summit-pack.svg"
-            alt="Northline Summit expedition pack"
+            alt="Summit expedition pack"
             loading="lazy"
           />
           <span className="pack-seal">

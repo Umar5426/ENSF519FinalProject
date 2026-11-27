@@ -108,7 +108,7 @@ function AdminContent() {
     <div className="container admin-page">
       <div className="admin-top">
         <div>
-          <span className="eyebrow">NORTHLINE · BEHIND THE COUNTER</span>
+          <span className="eyebrow">STORE MANAGEMENT</span>
           <h1>A good day at the store.</h1>
           <p className="muted">
             The gear, the orders, and the people going places.
