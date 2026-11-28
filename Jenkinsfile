@@ -12,11 +12,7 @@ pipeline {
     triggers { githubPush() }
 
     parameters {
-        booleanParam(name: 'DEPLOY', defaultValue: false, description: 'Publish images and deploy to AWS after Selenium passes.')
-        string(name: 'DOCKERHUB_NAMESPACE', defaultValue: 'umar5426', description: 'Docker Hub account with three public ensf519 repositories.')
-        string(name: 'AWS_REGION', defaultValue: 'us-east-1', description: 'Region for the application server and Terraform state bucket.')
-        string(name: 'TF_STATE_BUCKET', defaultValue: '', description: 'Existing private, versioned S3 bucket for Terraform state.')
-        string(name: 'JENKINS_CIDR', defaultValue: '', description: 'Jenkins public outbound IPv4 address with /32. Only this address can SSH to the application server.')
+        booleanParam(name: 'DEPLOY', defaultValue: false, description: 'Deploy a Final-branch rehearsal. The main branch always runs the full deployment.')
     }
 
     environment {
@@ -34,6 +30,10 @@ pipeline {
                     env.RELEASE_SHA = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
                     env.IMAGE_TAG = env.RELEASE_SHA.take(12) + '-' + env.BUILD_NUMBER
                     env.RUN_NAME = ('ensf519-' + env.BUILD_TAG).toLowerCase().replaceAll('[^a-z0-9-]', '-').take(90)
+                    env.DOCKERHUB_NAMESPACE = env.DOCKERHUB_NAMESPACE ?: 'umar5426'
+                    env.AWS_REGION = env.AWS_REGION ?: 'us-east-1'
+                    def sourceBranch = (env.GIT_BRANCH ?: env.BRANCH_NAME ?: '').replaceFirst('^origin/', '')
+                    env.RUN_DEPLOYMENT = (params.DEPLOY || sourceBranch == 'main').toString()
                     currentBuild.description = env.RELEASE_SHA.take(12)
                     echo 'Trigger: ' + currentBuild.getBuildCauses().toString()
                     echo 'Source: ' + env.GIT_BRANCH + ' at ' + env.RELEASE_SHA
@@ -44,7 +44,7 @@ pipeline {
                     mkdir -p .ci/logs .ci/reports
                     for tool in git node npm python3 docker curl; do command -v "$tool"; done
                     docker info > /dev/null
-                    if [ "$DEPLOY" = true ]; then
+                    if [ "$RUN_DEPLOYMENT" = true ]; then
                         for tool in terraform ansible-playbook ssh-keygen; do command -v "$tool"; done
                         python3 - <<'PY'
 import ipaddress
@@ -52,7 +52,8 @@ import os
 import re
 
 assert re.fullmatch(r"[a-z0-9][a-z0-9_-]{1,38}", os.environ["DOCKERHUB_NAMESPACE"]), "Invalid Docker Hub namespace"
-assert re.fullmatch(r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]", os.environ["TF_STATE_BUCKET"]), "Set TF_STATE_BUCKET"
+assert re.fullmatch(r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]", os.getenv("TF_STATE_BUCKET", "")), "Set TF_STATE_BUCKET in Jenkins environment variables"
+assert os.getenv("JENKINS_CIDR"), "Set JENKINS_CIDR in Jenkins environment variables"
 network = ipaddress.ip_network(os.environ["JENKINS_CIDR"], strict=True)
 assert network.version == 4 and network.prefixlen == 32, "Set JENKINS_CIDR to the Jenkins public IPv4 address with /32"
 PY
@@ -128,13 +129,13 @@ class StoreJourney(unittest.TestCase):
 
     def click(self, selector):
         element = self.wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, selector)))
-        self.browser.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+        self.browser.execute_script("arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", element)
         element.click()
 
     def text_button(self, text):
         locator = (By.XPATH, "//button[contains(normalize-space(.), " + repr(text) + ")]")
         element = self.wait.until(EC.element_to_be_clickable(locator))
-        self.browser.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+        self.browser.execute_script("arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", element)
         element.click()
 
     def fill(self, selector, value):
@@ -162,6 +163,7 @@ class StoreJourney(unittest.TestCase):
     def test_01_catalog_search(self):
         self.browser.get(BASE + "/shop")
         self.visible(".product-card")
+        self.click(".filter-toggle")
         self.fill('[aria-label="Search the collection"]', "Ridgeline")
         self.click('[aria-label="Apply search"]')
         self.wait.until(lambda b: len(b.find_elements(By.CSS_SELECTOR, ".product-card")) == 1)
@@ -220,6 +222,7 @@ class StoreJourney(unittest.TestCase):
         self.fill("#offer-code", "TRAIL10")
         self.text_button("Apply")
         self.assertIn("TRAIL10", self.visible(".coupon-applied").text)
+        self.visible(".discount-row")
         self.click(".checkout-submit")
         self.wait.until(EC.url_contains("/orders?id="))
         self.assertIn("Ridgeline", self.visible(".order-item").text)
@@ -304,7 +307,7 @@ PY
         }
 
         stage('Docker image build and push') {
-            when { expression { params.DEPLOY } }
+            when { expression { env.RUN_DEPLOYMENT == 'true' } }
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DOCKERHUB_USER', passwordVariable: 'DOCKERHUB_TOKEN')]) {
                     sh '''
@@ -326,7 +329,7 @@ PY
         }
 
         stage('Terraform server deployment') {
-            when { expression { params.DEPLOY } }
+            when { expression { env.RUN_DEPLOYMENT == 'true' } }
             steps {
                 withCredentials([
                     usernamePassword(credentialsId: 'aws', usernameVariable: 'AWS_ACCESS_KEY_ID', passwordVariable: 'AWS_SECRET_ACCESS_KEY'),
@@ -366,17 +369,17 @@ PY
         }
 
         stage('Ansible server configuration') {
-            when { expression { params.DEPLOY } }
+            when { expression { env.RUN_DEPLOYMENT == 'true' } }
             steps { script { runAnsible('deploy/ansible/configure.yml') } }
         }
 
         stage('Run application containers') {
-            when { expression { params.DEPLOY } }
+            when { expression { env.RUN_DEPLOYMENT == 'true' } }
             steps { script { runAnsible('deploy/ansible/containers.yml') } }
         }
 
         stage('Kubernetes orchestration') {
-            when { expression { params.DEPLOY } }
+            when { expression { env.RUN_DEPLOYMENT == 'true' } }
             steps {
                 script { runAnsible('deploy/ansible/kubernetes.yml') }
                 sh '''

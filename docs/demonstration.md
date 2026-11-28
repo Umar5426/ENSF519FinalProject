@@ -5,7 +5,7 @@ Submit the Jenkins pipeline recording on D2L by **November 30, 2026**. No late s
 ## Before recording
 
 - Complete an initial deployment and rehearse an incremental run. Confirm credentials, the state bucket, public Docker Hub repositories and Jenkins outbound IP.
-- Configure the release job for main with DEPLOY=true and the parameters described in README.md.
+- Configure the release job for main and save the environment settings described in README.md. Main runs all eight stages automatically.
 - Keep Jenkins, the GitHub webhook delivery page, Docker Hub, the EC2 instance and both deployed storefront URLs available.
 - Use sample customer details and keep credential screens out of the recording.
 

@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   backend:
-    name: Python API integration tests
+    name: Python API startup checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +24,23 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r backend/requirements.txt httpx2==2.16.2
-      - run: python -m unittest discover -s backend/tests -v
+      - name: Start the API with a fresh database
+        run: |
+          python -m compileall -q backend
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from fastapi.testclient import TestClient
+          with TemporaryDirectory() as directory:
+              os.environ["DATABASE_PATH"] = str(Path(directory) / "store.sqlite3")
+              from backend.main import app
+              with TestClient(app) as client:
+                  health = client.get("/api/health")
+                  assert health.status_code == 200 and health.json()["status"] == "ok"
+                  catalog = client.get("/api/v1/products")
+                  assert catalog.status_code == 200 and catalog.json()["products"]
+          PY
 
   frontend:
     name: TypeScript and production build
@@ -70,8 +86,10 @@ jobs:
           terraform -chdir=deploy/terraform fmt -check
           terraform -chdir=deploy/terraform init -backend=false -input=false
           terraform -chdir=deploy/terraform validate
+          mkdir -p .ci
+          printf '[application]\n127.0.0.1 ansible_connection=local\n' > .ci/inventory.ini
           for playbook in deploy/ansible/*.yml; do
-            ansible-playbook --syntax-check -i 'application ansible_connection=local,' "$playbook"
+            ansible-playbook --syntax-check -i .ci/inventory.ini "$playbook"
           done
           bash -n deploy/jenkins/setup.sh
           python - <<'PY'

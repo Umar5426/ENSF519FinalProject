@@ -45,13 +45,14 @@ Add these credentials through Jenkins, keeping values out of files and build par
 
 The pipeline derives the SSH public key and gives only that public half to Terraform. SSH records the new host key for the run using StrictHostKeyChecking=accept-new.
 
-Create public Docker Hub repositories **umar5426/ensf519-web**, **umar5426/ensf519-api** and **umar5426/ensf519-gateway**. Remote Docker and Kubernetes pull these public images without receiving the push token. A different namespace can be selected in the build parameters.
+Create public Docker Hub repositories **umar5426/ensf519-web**, **umar5426/ensf519-api** and **umar5426/ensf519-gateway**. Remote Docker and Kubernetes pull these public images without receiving the push token. A different namespace can be selected in the Jenkins environment settings.
 
 Create a private S3 bucket in the chosen region, enable versioning and block public access. The pipeline keeps state at **ensf519/final/terraform.tfstate**, with encryption and S3 lock files. Reuse the same state across builds. The AWS identity needs EC2/VPC/network/key-pair management, AMI/availability-zone discovery, state-object read/write and lock-file read/write/delete permissions.
 
-| Build parameter | Value |
+Save these non-secret settings in **Manage Jenkins → System → Global properties → Environment variables**. Webhook builds read the saved environment settings automatically.
+
+| Jenkins environment variable | Value |
 | --- | --- |
-| DEPLOY | true to run all eight stages |
 | DOCKERHUB_NAMESPACE | umar5426, or the intended Docker Hub account |
 | AWS_REGION | Region for both the state bucket and application VM; default us-east-1 |
 | TF_STATE_BUCKET | The existing private, versioned S3 bucket |
@@ -63,7 +64,7 @@ Terraform permits SSH only from that /32 and opens storefront ports 8080 and 300
 
 Rehearse on Final. After review and merge into main, change the Jenkins branch specifier to **origin/main**. Add a GitHub repository webhook for **push** events with JSON payloads to **https://YOUR_JENKINS_HOST/github-webhook/**, including the final slash. This endpoint must be reachable from GitHub.
 
-Run once with the deployment parameters saved, then push a small real change to main. Show **Started by GitHub push**, the matching SHA and all eight successful stages. Manual runs and Final-branch pushes are rehearsal evidence; the submitted recording needs the main-branch push trigger.
+Set DEPLOY=true for a full rehearsal on Final. The main branch always runs all eight stages, including automatic webhook builds. Push a small real change to main and show **Started by GitHub push**, the matching SHA and all eight successful stages.
 
 Jenkins archives JUnit results, screenshots, application logs and successful deployment metadata. Temporary browser data, scripts, registry credentials and plan files are cleaned afterward. Terraform state remains in S3. Keep the Jenkins host and application VM available for the viva; rehearse an incremental run after the initial downloads and installation.
 
@@ -139,7 +140,7 @@ For local development, `npm run db:admin` remains available. No default administ
 
 ## CI/CD and containers
 
-Every push to `main` and every pull request runs the Python integration suite, TypeScript checks, and the Cloudflare production build in GitHub Actions. These verification jobs do not require cloud secrets.
+Pushes to main and Final, plus pull requests into main, run API startup checks, TypeScript checks, the Cloudflare production build, Selenium browser checks, and infrastructure validation in GitHub Actions. These checks do not require cloud secrets.
 
 The Cloudflare deployment job runs after verification when repository variable `CLOUDFLARE_DEPLOY_ENABLED=true` and secret `CLOUDFLARE_API_TOKEN` are configured. The token must allow Workers deployment and D1 access for the selected account. The job deploys the verified source and checks the public API health endpoint. The initial deployment was performed through the authenticated Cloudflare connection; enabling automatic CI deployment requires configuring that repository secret.
 
@@ -155,12 +156,11 @@ Open http://localhost:8080. Nginx routes web and API requests to separate contai
 ## Verification and telemetry
 
 ```sh
-python -m unittest discover -s backend/tests -v
 npm run typecheck
 npm run build:cloudflare
 ```
 
-Tests cover account validation, authorization, catalog filtering, bag CRUD, reviews, wishlists, checkout totals, concurrent stock changes, atomic rollback, duplicate checkout requests, order isolation, historical prices, state transitions, cancellation, rate limiting, origin checks, and product administration.
+The inline Selenium journeys cover product search, rejected sign-in, successful account creation/sign-in, saved cart CRUD, postal-code and coupon validation, checkout, order persistence and cancellation. The workflow also checks API startup and a seeded catalog. Separate test files are not stored in the repository.
 
 `/api/health` checks the database and reports the service version and deployed commit. Responses include `X-Request-ID` and `Server-Timing`. Structured request logs contain the route, HTTP status, duration, and request ID, without request bodies, passwords, or cookies. The admin activity log records management changes.
 

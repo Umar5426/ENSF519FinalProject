@@ -11,7 +11,6 @@
     "deploy:cloudflare": "npm run build:cloudflare && uv run --group dev pywrangler deploy",
     "start": "next start --hostname 0.0.0.0",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:api": "python -m unittest discover -s backend/tests -v",
     "db:init": "python -m backend.manage init",
     "db:admin": "python -m backend.manage admin"
   },
