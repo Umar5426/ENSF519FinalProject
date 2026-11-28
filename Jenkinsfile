@@ -332,7 +332,6 @@ PY
             when { expression { env.RUN_DEPLOYMENT == 'true' } }
             steps {
                 withCredentials([
-                    usernamePassword(credentialsId: 'aws', usernameVariable: 'AWS_ACCESS_KEY_ID', passwordVariable: 'AWS_SECRET_ACCESS_KEY'),
                     sshUserPrivateKey(credentialsId: 'ensf519-ssh', keyFileVariable: 'SSH_KEY')
                 ]) {
                     sh '''

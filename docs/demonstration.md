@@ -42,6 +42,6 @@ Explain the architecture while the incremental pipeline runs. Show the trigger a
 | What does Kubernetes add? | Replica counts, service routing, readiness checks, rolling web updates and replacement of deleted web pods. |
 | Why one API pod? | This version uses local SQLite, with one API replica and persistent storage. Stateless tiers can scale. |
 | Does this survive EC2 failing? | It recovers pods on the running node. It does not provide multiple-node availability; the database volume depends on that server. |
-| Where are credentials? | Jenkins bindings supply them to the relevant stages. Git excludes tokens, private keys and Terraform state. |
+| Where are credentials? | Jenkins bindings provide the Docker Hub token and SSH key. Terraform uses temporary credentials from the Jenkins EC2 instance role. Git excludes tokens, private keys and Terraform state. |
 | How would you troubleshoot? | Start at the failed stage, inspect output/screenshots/logs, then check image tags, SSH access, pod events/readiness and API health. |
 | How would you recover from a bad image? | Redeploy a previously verified tag and check health. Web deployments retain rollout history; API releases must remain compatible with the saved database. |

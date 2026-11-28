@@ -40,14 +40,33 @@ Add these credentials through Jenkins, keeping values out of files and build par
 | Credential ID | Jenkins type | Values |
 | --- | --- | --- |
 | dockerhub | Username with password | Docker Hub username and push token |
-| aws | Username with password | AWS access key ID as username and secret access key as password |
 | ensf519-ssh | SSH Username with private key | Username ubuntu and a dedicated RSA or Ed25519 private key without a passphrase |
 
 The pipeline derives the SSH public key and gives only that public half to Terraform. SSH records the new host key for the run using StrictHostKeyChecking=accept-new.
 
 Create public Docker Hub repositories **umar5426/ensf519-web**, **umar5426/ensf519-api** and **umar5426/ensf519-gateway**. Remote Docker and Kubernetes pull these public images without receiving the push token. A different namespace can be selected in the Jenkins environment settings.
 
-Create a private S3 bucket in the chosen region, enable versioning and block public access. The pipeline keeps state at **ensf519/final/terraform.tfstate**, with encryption and S3 lock files. Reuse the same state across builds. The AWS identity needs EC2/VPC/network/key-pair management, AMI/availability-zone discovery, state-object read/write and lock-file read/write/delete permissions.
+Create a private S3 bucket in the chosen region, enable versioning and block public access. The pipeline keeps state at **ensf519/final/terraform.tfstate**, with encryption and S3 lock files. Reuse the same state across builds.
+
+Terraform uses temporary AWS credentials from the IAM role attached to the Jenkins EC2 instance. In IAM, create a role for the EC2 service named **ENSF519-Jenkins**. For this course deployment, attach **AmazonEC2FullAccess** and add an inline policy for the selected state bucket. Replace STATE_BUCKET_NAME in both resource entries:
+
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Action": "s3:ListBucket",
+          "Resource": "arn:aws:s3:::STATE_BUCKET_NAME"
+        },
+        {
+          "Effect": "Allow",
+          "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+          "Resource": "arn:aws:s3:::STATE_BUCKET_NAME/ensf519/final/*"
+        }
+      ]
+    }
+
+Attach the role to ansible-master using **EC2 → Instances → Actions → Security → Modify IAM role**. The AWS provider and S3 backend obtain the role credentials automatically. The role needs no permission to create the state bucket because that bucket is prepared before the pipeline runs.
 
 Save these non-secret settings in **Manage Jenkins → System → Global properties → Environment variables**. Webhook builds read the saved environment settings automatically.
 
