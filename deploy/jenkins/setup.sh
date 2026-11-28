@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run on a fresh Ubuntu 24.04 x86_64 Jenkins host.
+# Run on an Ubuntu 24.04 x86_64 Jenkins host.
 set -euo pipefail
 
 if [ "$(id -u)" -ne 0 ]; then
@@ -15,7 +15,22 @@ fi
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y ca-certificates curl gnupg git unzip xz-utils \
-    fontconfig openjdk-21-jre-headless python3-venv docker.io
+    fontconfig openjdk-21-jre-headless python3-venv
+
+# Retain the Docker packages already used for Assignment 3.
+if ! command -v docker > /dev/null 2>&1; then
+    apt-get install -y docker.io docker-buildx
+fi
+if ! docker buildx version > /dev/null 2>&1; then
+    if dpkg-query --show docker-ce-cli > /dev/null 2>&1; then
+        apt-get install -y docker-buildx-plugin
+    elif dpkg-query --show docker.io > /dev/null 2>&1; then
+        apt-get install -y docker-buildx
+    else
+        echo "Install the Buildx plugin matching your existing Docker installation, then rerun this script."
+        exit 1
+    fi
+fi
 install -d -m 0755 /etc/apt/keyrings
 
 curl -fsSL https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key \
