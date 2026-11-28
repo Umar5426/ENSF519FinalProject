@@ -127,9 +127,49 @@ jobs:
             .ci/reports
             .ci/logs
 
+  containers:
+    name: Docker images and gateway
+    needs: pipeline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the release images
+        run: |
+          docker build --pull --build-arg DEPLOY_COMMIT="$GITHUB_SHA" -t ensf519-web:check .
+          docker build --pull --build-arg DEPLOY_COMMIT="$GITHUB_SHA" -f backend/Dockerfile -t ensf519-api:check .
+          docker build --pull -f deploy/Dockerfile -t ensf519-gateway:check deploy
+      - name: Run the images and verify their gateway
+        run: |
+          set -euo pipefail
+          docker network create ensf519-check
+          docker volume create ensf519-check-data
+          docker run --detach --name ensf519-check-api --network ensf519-check --network-alias api \
+            --mount source=ensf519-check-data,target=/data ensf519-api:check
+          docker run --detach --name ensf519-check-web --network ensf519-check --network-alias web ensf519-web:check
+          docker run --detach --name ensf519-check-gateway --network ensf519-check --publish 18080:80 ensf519-gateway:check
+          curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 --retry-max-time 90 \
+            http://127.0.0.1:18080/api/health -o /tmp/ensf519-health.json
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          health = json.loads(Path("/tmp/ensf519-health.json").read_text())
+          assert health["status"] == "ok", health
+          assert health["commit"] == os.environ["GITHUB_SHA"][:12], health
+          print(health)
+          PY
+          curl --fail --silent --show-error http://127.0.0.1:18080/shop -o /tmp/ensf519-shop.html
+          docker ps
+      - name: Show container logs
+        if: always()
+        run: |
+          for container in ensf519-check-api ensf519-check-web ensf519-check-gateway; do
+            docker logs "$container" || true
+          done
+
   deploy:
     name: Deploy verified source to Cloudflare
-    needs: [backend, frontend, pipeline]
+    needs: [backend, frontend, pipeline, containers]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: production

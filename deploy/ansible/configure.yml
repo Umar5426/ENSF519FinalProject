@@ -57,6 +57,10 @@
     - name: Wait for a ready Kubernetes node
       ansible.builtin.command: k3s kubectl wait --for=condition=Ready node --all --timeout=180s
       changed_when: false
+      register: ready
+      until: ready.rc == 0
+      retries: 6
+      delay: 5
 
     - name: Show the installed Kubernetes version
       ansible.builtin.command: k3s kubectl get nodes -o wide
