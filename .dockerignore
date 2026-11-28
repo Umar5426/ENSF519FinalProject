@@ -8,3 +8,13 @@ data
 **/__pycache__
 **/*.pyc
 *.tsbuildinfo
+.ci
+.venv-*
+.wrangler
+.cloudflare
+.worker-build
+out
+deploy/terraform
+deploy/ansible
+deploy/jenkins
+deploy/kubernetes

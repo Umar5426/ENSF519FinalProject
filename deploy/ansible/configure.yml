@@ -1,0 +1,68 @@
+---
+- name: Configure the application server
+  hosts: application
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Wait for SSH after Terraform creates the server
+      ansible.builtin.wait_for_connection:
+        delay: 10
+        timeout: 420
+
+    - name: Wait for the Ubuntu first boot to finish
+      ansible.builtin.command: cloud-init status --wait
+      register: cloud_init
+      changed_when: false
+      failed_when: cloud_init.rc not in [0, 2]
+
+    - name: Install Docker and download tools
+      ansible.builtin.apt:
+        name: [docker.io, curl, ca-certificates]
+        update_cache: true
+        cache_valid_time: 3600
+        state: present
+
+    - name: Start Docker
+      ansible.builtin.systemd_service:
+        name: docker
+        enabled: true
+        state: started
+
+    - name: Create the deployment directory
+      ansible.builtin.file:
+        path: /opt/ensf519
+        state: directory
+        mode: "0755"
+
+    - name: Download the official K3s installer
+      ansible.builtin.get_url:
+        url: https://get.k3s.io
+        dest: /opt/ensf519/install-k3s.sh
+        mode: "0700"
+
+    - name: Install the stable K3s release once
+      ansible.builtin.command:
+        cmd: /opt/ensf519/install-k3s.sh
+        creates: /usr/local/bin/k3s
+      environment:
+        INSTALL_K3S_CHANNEL: stable
+        INSTALL_K3S_EXEC: server --disable=traefik --disable=servicelb --write-kubeconfig-mode=600
+
+    - name: Keep Kubernetes running
+      ansible.builtin.systemd_service:
+        name: k3s
+        enabled: true
+        state: started
+
+    - name: Wait for a ready Kubernetes node
+      ansible.builtin.command: k3s kubectl wait --for=condition=Ready node --all --timeout=180s
+      changed_when: false
+
+    - name: Show the installed Kubernetes version
+      ansible.builtin.command: k3s kubectl get nodes -o wide
+      changed_when: false
+      register: nodes
+
+    - name: Print the node details for the recording
+      ansible.builtin.debug:
+        var: nodes.stdout_lines

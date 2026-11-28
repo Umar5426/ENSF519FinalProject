@@ -6,6 +6,69 @@ An outdoor equipment storefront built by Umar Khan for the ENSF 519 DevOps final
 
 Live storefront: https://ensf519-northline.umar5426.workers.dev
 
+## Final project pipeline
+
+Development is on the **Final** branch. Jenkinsfile implements the required sequence:
+
+| Stage | Work and evidence |
+| --- | --- |
+| GitHub webhook / checkout | Push trigger, build cause, configured branch and commit SHA |
+| Build application | Dependency installation, Python compilation, TypeScript checks and Next.js build |
+| Selenium browser tests | Four Chrome journeys covering search, accounts, saved cart CRUD, checkout and order cancellation; JUnit results and screenshots |
+| Docker image build and push | Web, API and gateway images tagged with commit SHA and build number |
+| Terraform server deployment | AWS VPC, public subnet, network rules, SSH public key and Ubuntu EC2 instance |
+| Ansible server configuration | SSH connection, Docker installation and a ready K3s Kubernetes node |
+| Run application containers | Three Docker containers, persistent database volume and storefront on port 8080 |
+| Kubernetes orchestration | Deployments, services, persistent storage, scale web from two pods to three, delete a pod, verify replacement and restore two replicas |
+
+Selenium source lives inside Jenkinsfile. Jenkins creates its temporary script and reports under the ignored .ci/ directory. A failing test stops publishing and deployment. The deployed API must report the source commit used to build the images. GitHub Actions also runs the embedded browser checks and validates the infrastructure source on pushes to Final; the required demonstration runs in Jenkins.
+
+The AWS demonstration runs separately from the existing Cloudflare site. It uses one t3.medium application server with K3s. Web and gateway each run two replicas; the SQLite API runs one replica with a persistent volume and a Recreate update strategy. Only the stateless tiers are scaled. Pod recovery works on the running node; this setup does not provide resilience to losing that node. Docker and Kubernetes use separate databases. Both retain records across container replacement, but destroying EC2 removes its local database volumes.
+
+### Jenkins setup
+
+Use a dedicated Ubuntu 24.04 x86_64 host or Linux agent. For Jenkins, application builds and Chrome together, start with 8 GiB RAM and 50 GiB disk. On a fresh host run:
+
+    sudo bash deploy/jenkins/setup.sh
+
+Finish the Jenkins setup wizard and create a private administrator account. Install Pipeline, Git, GitHub, Credentials Binding, SSH Credentials, JUnit, Timestamper and Pipeline Stage View. Use one executor for the dedicated demonstration agent; browser testing uses local ports 13000, 18000 and 4444.
+
+Create a **Pipeline** job using **Pipeline script from SCM**, repository https://github.com/Umar5426/ENSF519FinalProject.git, branch specifier **origin/Final**, and script path **Jenkinsfile**. A first run with **DEPLOY=false** verifies build and Selenium; the five deployment stages skip.
+
+Add these credentials through Jenkins, keeping values out of files and build parameters:
+
+| Credential ID | Jenkins type | Values |
+| --- | --- | --- |
+| dockerhub | Username with password | Docker Hub username and push token |
+| aws | Username with password | AWS access key ID as username and secret access key as password |
+| ensf519-ssh | SSH Username with private key | Username ubuntu and a dedicated RSA or Ed25519 private key without a passphrase |
+
+The pipeline derives the SSH public key and gives only that public half to Terraform. SSH records the new host key for the run using StrictHostKeyChecking=accept-new.
+
+Create public Docker Hub repositories **umar5426/ensf519-web**, **umar5426/ensf519-api** and **umar5426/ensf519-gateway**. Remote Docker and Kubernetes pull these public images without receiving the push token. A different namespace can be selected in the build parameters.
+
+Create a private S3 bucket in the chosen region, enable versioning and block public access. The pipeline keeps state at **ensf519/final/terraform.tfstate**, with encryption and S3 lock files. Reuse the same state across builds. The AWS identity needs EC2/VPC/network/key-pair management, AMI/availability-zone discovery, state-object read/write and lock-file read/write/delete permissions.
+
+| Build parameter | Value |
+| --- | --- |
+| DEPLOY | true to run all eight stages |
+| DOCKERHUB_NAMESPACE | umar5426, or the intended Docker Hub account |
+| AWS_REGION | Region for both the state bucket and application VM; default us-east-1 |
+| TF_STATE_BUCKET | The existing private, versioned S3 bucket |
+| JENKINS_CIDR | Jenkins public outbound IPv4 address followed by /32 |
+
+Terraform permits SSH only from that /32 and opens storefront ports 8080 and 30080. Ansible runs kubectl through SSH, keeping the control-plane port private. EC2, storage and the public IPv4 address incur AWS charges while provisioned.
+
+### Main-branch webhook and recording
+
+Rehearse on Final. After review and merge into main, change the Jenkins branch specifier to **origin/main**. Add a GitHub repository webhook for **push** events with JSON payloads to **https://YOUR_JENKINS_HOST/github-webhook/**, including the final slash. This endpoint must be reachable from GitHub.
+
+Run once with the deployment parameters saved, then push a small real change to main. Show **Started by GitHub push**, the matching SHA and all eight successful stages. Manual runs and Final-branch pushes are rehearsal evidence; the submitted recording needs the main-branch push trigger.
+
+Jenkins archives JUnit results, screenshots, application logs and successful deployment metadata. Temporary browser data, scripts, registry credentials and plan files are cleaned afterward. Terraform state remains in S3. Keep the Jenkins host and application VM available for the viva; rehearse an incremental run after the initial downloads and installation.
+
+After evaluation, initialize Terraform with the same state bucket, key and region and run terraform destroy from deploy/terraform. Supply the same TF_VAR_region, TF_VAR_jenkins_cidr and TF_VAR_ssh_public_key values, and review the destroy plan. The Jenkins host and state bucket need separate cleanup.
+
 ## Run locally
 
 Requires Node.js 22+ and Python 3.12+.
@@ -101,7 +164,7 @@ Tests cover account validation, authorization, catalog filtering, bag CRUD, revi
 
 `/api/health` checks the database and reports the service version and deployed commit. Responses include `X-Request-ID` and `Server-Timing`. Structured request logs contain the route, HTTP status, duration, and request ID, without request bodies, passwords, or cookies. The admin activity log records management changes.
 
-See [the demonstration guide](docs/demonstration.md) for a concise recording sequence addressing the instructor's feedback.
+See [the demonstration guide](docs/demonstration.md) for the final project recording sequence and viva preparation.
 
 ## Assets
 

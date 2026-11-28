@@ -1,0 +1,106 @@
+---
+- name: Run the application with Docker
+  hosts: application
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Pull the images that passed Selenium
+      ansible.builtin.command:
+        argv: [docker, pull, "{{ item }}"]
+      loop: ["{{ web_image }}", "{{ api_image }}", "{{ gateway_image }}"]
+      changed_when: true
+
+    - name: Check the application network
+      ansible.builtin.command: docker network inspect ensf519
+      register: network
+      changed_when: false
+      failed_when: false
+
+    - name: Create the application network
+      ansible.builtin.command: docker network create ensf519
+      when: network.rc != 0
+      changed_when: true
+
+    - name: Keep a persistent database volume
+      ansible.builtin.command: docker volume create ensf519-data
+      changed_when: false
+
+    - name: Replace the previous application containers
+      ansible.builtin.command:
+        argv: [docker, rm, -f, "{{ item }}"]
+      loop: [ensf519-gateway, ensf519-web, ensf519-api]
+      register: removed
+      changed_when: removed.rc == 0
+      failed_when: false
+
+    - name: Start the API with its saved database
+      ansible.builtin.command:
+        argv:
+          - docker
+          - run
+          - --detach
+          - --name=ensf519-api
+          - --network=ensf519
+          - --network-alias=api
+          - --restart=unless-stopped
+          - --mount=source=ensf519-data,target=/data
+          - --env=DATABASE_PATH=/data/store.sqlite3
+          - "--env=SITE_URL=http://{{ public_ip }}:8080"
+          - "--env=DEPLOY_COMMIT={{ release_commit }}"
+          - "{{ api_image }}"
+      changed_when: true
+
+    - name: Start the storefront
+      ansible.builtin.command:
+        argv:
+          - docker
+          - run
+          - --detach
+          - --name=ensf519-web
+          - --network=ensf519
+          - --network-alias=web
+          - --restart=unless-stopped
+          - "{{ web_image }}"
+      changed_when: true
+
+    - name: Start the web and API gateway
+      ansible.builtin.command:
+        argv:
+          - docker
+          - run
+          - --detach
+          - --name=ensf519-gateway
+          - --network=ensf519
+          - --restart=unless-stopped
+          - --publish=8080:80
+          - "{{ gateway_image }}"
+      changed_when: true
+
+    - name: Check the Docker API and database
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8080/api/health
+        return_content: true
+      register: health
+      until: health.status == 200
+      retries: 30
+      delay: 3
+
+    - name: Check the deployed commit
+      ansible.builtin.assert:
+        that:
+          - health.json.status == 'ok'
+          - health.json.commit == release_commit[:12]
+
+    - name: Check the storefront HTML
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8080/shop
+        status_code: 200
+
+    - name: List the running Docker containers
+      ansible.builtin.command: docker ps
+      changed_when: false
+      register: containers
+
+    - name: Print the running containers for the recording
+      ansible.builtin.debug:
+        var: containers.stdout_lines

@@ -1,7 +1,7 @@
 name: Verify and deploy
 on:
   push:
-    branches: [main]
+    branches: [main, Final]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -41,9 +41,77 @@ jobs:
       - run: npm run typecheck
       - run: npm run build:cloudflare
 
+  pipeline:
+    name: Browser and infrastructure checks
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.2"
+      - run: pip install -r backend/requirements.txt selenium==4.38.0 ansible-core==2.19.3
+      - run: npm ci --no-audit --no-fund
+      - run: |
+          API_UPSTREAM=http://127.0.0.1:18000 npm run build
+          cp -R public .next/standalone/
+          cp -R .next/static .next/standalone/.next/
+      - name: Check infrastructure source
+        run: |
+          terraform -chdir=deploy/terraform fmt -check
+          terraform -chdir=deploy/terraform init -backend=false -input=false
+          terraform -chdir=deploy/terraform validate
+          for playbook in deploy/ansible/*.yml; do
+            ansible-playbook --syntax-check -i 'application ansible_connection=local,' "$playbook"
+          done
+          bash -n deploy/jenkins/setup.sh
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+          from jinja2 import Environment, StrictUndefined
+          template = Environment(undefined=StrictUndefined).from_string(Path("deploy/kubernetes/store.yaml.j2").read_text())
+          rendered = template.render(web_image="umar5426/ensf519-web:check", api_image="umar5426/ensf519-api:check", gateway_image="umar5426/ensf519-gateway:check", release_commit="a" * 40, public_ip="203.0.113.1")
+          documents = list(yaml.safe_load_all(rendered))
+          assert len(documents) == 8
+          print("Rendered eight Kubernetes resources")
+          PY
+      - name: Run the Selenium checks embedded in Jenkinsfile
+        run: |
+          set -euo pipefail
+          mkdir -p .ci/reports .ci/logs
+          python - <<'PY'
+          from pathlib import Path
+          source = Path("Jenkinsfile").read_text().split("cat > .ci/browser_checks.py <<'PY'\n", 1)[1].split("\nPY\n", 1)[0]
+          Path(".ci/browser_checks.py").write_text(source)
+          PY
+          DATABASE_PATH="$PWD/.ci/browser.sqlite3" SITE_URL=http://127.0.0.1:13000 \
+            python -m uvicorn backend.main:app --host 127.0.0.1 --port 18000 > .ci/logs/api.log 2>&1 &
+          api_pid=$!
+          PORT=13000 HOSTNAME=127.0.0.1 node .next/standalone/server.js > .ci/logs/web.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --retry 30 --retry-connrefused --retry-delay 2 --retry-max-time 90 http://127.0.0.1:13000/api/health
+          python .ci/browser_checks.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selenium-results
+          path: |
+            .ci/reports
+            .ci/logs
+
   deploy:
     name: Deploy verified source to Cloudflare
-    needs: [backend, frontend]
+    needs: [backend, frontend, pipeline]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: production

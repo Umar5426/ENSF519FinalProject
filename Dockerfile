@@ -11,6 +11,8 @@ COPY . .
 RUN npm run build
 
 FROM node:22-alpine AS runtime
+ARG DEPLOY_COMMIT=local
+LABEL org.opencontainers.image.revision=$DEPLOY_COMMIT
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 northline
