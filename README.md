@@ -1,5 +1,8 @@
 # ENSF 519 Outdoor Gear Storefront
 
+Umar Khan
+UCID: 30142631
+
 **WATCH THE RECORDING HERE: https://www.youtube.com/watch?v=vcYTAIXLGC8&feature=youtu.be**
 
 An outdoor equipment storefront built by Umar Khan for the ENSF 519 DevOps final project. The app supports customer data entry, validation, persistent records, and create/read/update/delete operations. It uses **Next.js + TypeScript** for the frontend and **Python + FastAPI** for all commerce logic.
