@@ -25,8 +25,12 @@ pipeline {
     stages {
         stage('GitHub webhook / checkout') {
             steps {
-                checkout scm
                 script {
+                    def checkoutDetails = checkout scm
+                    env.GIT_BRANCH = checkoutDetails?.GIT_BRANCH ?: env.BRANCH_NAME ?: ''
+                    if (!env.GIT_BRANCH) {
+                        error('Git checkout did not report a source branch')
+                    }
                     env.RELEASE_SHA = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
                     env.IMAGE_TAG = env.RELEASE_SHA.take(12) + '-' + env.BUILD_NUMBER
                     env.RUN_NAME = ('ensf519-' + env.BUILD_TAG).toLowerCase().replaceAll('[^a-z0-9-]', '-').take(90)
@@ -37,6 +41,7 @@ pipeline {
                     currentBuild.description = env.RELEASE_SHA.take(12)
                     echo 'Trigger: ' + currentBuild.getBuildCauses().toString()
                     echo 'Source: ' + env.GIT_BRANCH + ' at ' + env.RELEASE_SHA
+                    echo 'Deploy: ' + env.RUN_DEPLOYMENT
                 }
                 sh '''
                     set -eu
