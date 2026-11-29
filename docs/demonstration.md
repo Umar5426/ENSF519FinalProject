@@ -1,32 +1,47 @@
-# Portfolio feedback: approval video walkthrough
+# Final project recording and viva
 
-This is a plan for recording actual behavior after deployment. It is not evidence that a recording or live deployment already exists.
+Submit the Jenkins pipeline recording on D2L by **November 30, 2026**. No late submission or grace period is permitted. Presentations run December 1–3, with ten minutes per group for the demonstration and questions.
 
-## Prepare
+## Before recording
 
-Use a fresh customer account and a separately provisioned admin account. Keep the Cloudflare URL, repository, a successful CI run, and `/api/health` available. Use sample address details rather than your home address. Record the browser and speak through the interactions if helpful.
+- Complete an initial deployment and rehearse an incremental run. Confirm credentials, the state bucket, public Docker Hub repositories and Jenkins outbound IP.
+- Configure the release job for main and save the environment settings described in README.md. Main runs all eight stages automatically.
+- Keep Jenkins, the GitHub webhook delivery page, Docker Hub, the EC2 instance and both deployed storefront URLs available.
+- Use sample customer details and keep credential screens out of the recording.
 
-## Suggested 5–7 minute recording
+## Recording sequence
 
-1. **Introduce the application (20 seconds).** Show the storefront and explain that Next.js provides the interface, Python FastAPI handles the business rules, and a hosted SQLite-compatible database persists data.
-2. **Enter data and validate it (45 seconds).** Create a customer account. First show that an invalid email, short password, or missing name is rejected. Correct the fields and submit. Sign out and sign in again to show the account persists.
-3. **See results based on input (40 seconds).** Filter the catalog by category, search for a product, change the maximum price, and sort by price. Open a product and choose a size where available.
-4. **Create, read, update, and delete cart records (45 seconds).** Add two items, increase one quantity, and remove the other. Refresh the page to show the saved bag. Explain that the guest bag uses browser storage and the signed-in bag uses the backend database.
-5. **Validate checkout and create an order (60 seconds).** Continue to checkout. Show an invalid offer code and postal code, correct them, apply `TRAIL10` to a qualifying subtotal, and switch the delivery option. Point out the recalculated totals. Place a demo order. Show its saved items, address, total, and status in order history. No real payment is made.
-6. **Create, update, and delete a review (40 seconds).** Open the purchased product. Write a review, edit it, and delete it. Show that the aggregate rating changes. Optionally show saving and removing a wishlist item.
-7. **Manage backend records as an administrator (70 seconds).** Sign in with the admin account and open Store dashboard. Create a new product, edit its price and stock, show the changes on the storefront, archive it, show that it disappears, then restore it. Explain that archiving keeps historical orders intact. Review the management activity log.
-8. **Demonstrate the order lifecycle (40 seconds).** Move an order from confirmed to packing to shipped. Refresh the customer order page to show the status timeline. For a different unshipped order, cancel and show that inventory is restored. A cancelled or shipped order cannot be cancelled again.
-9. **Show DevOps evidence (40 seconds).** Open the actual GitHub Actions run: Python integration tests, TypeScript checks, and production build. Show the two Dockerfiles, Compose configuration, API health response, request ID/timing headers, and the deployment tied to the repository commit. Show only successful operations you actually performed.
+| Show | What to explain |
+| --- | --- |
+| Commit and push a small change to main | Show the SHA and successful push webhook delivery. |
+| Jenkins starts automatically | Show the GitHub push build cause and matching checkout SHA. |
+| Build application | Next.js builds and the TypeScript/Python checks pass. |
+| Selenium tests | Open the four results and screenshots. Chrome uses the built storefront and a disposable database. Test failures stop publishing and deployment. |
+| Docker build and push | Show web, API and gateway images in Docker Hub, tagged with the commit and build number. |
+| Terraform deployment | Show apply output and the EC2 instance. An incremental run may correctly report no infrastructure changes. |
+| Ansible configuration | Show SSH connection, configuration output, successful recap and a ready K3s node. |
+| Container execution | Show running Docker containers, port 8080 and /api/health reporting the commit. |
+| Kubernetes orchestration | Show web scaling from two pods to three, a deleted pod, its new replacement, the return to two replicas, services and the database PVC. |
+| Deployed application | Open port 30080 and /api/health, add an item to the bag, then finish on the successful Jenkins run. |
 
-## Feedback mapping
+Record the actual execution. Fix failed stages and record a successful run. Verify playback before uploading to D2L; a repository video link does not replace the mandatory D2L submission.
 
-| Instructor concern            | Visible evidence                                                                    |
-| ----------------------------- | ----------------------------------------------------------------------------------- |
-| Enter data                    | Registration, search, address, review, product editor                               |
-| Results based on data         | Search results, sorting, live totals, ratings, dashboard statistics                 |
-| Validation checks             | Email/password rules, postal code, offer eligibility, stock limits, required fields |
-| Entries in a backend database | Customer, cart, wishlist, review, order, product records                            |
-| Update records                | Quantities, review text/rating, price, stock, fulfilment status                     |
-| Delete records                | Delete a cart line, review, or saved item; archive a product with restore support   |
+## Live presentation
 
-Record the live website and its actual results. Do not present this guide, seed content, or tests as a substitute for the requested recording.
+Explain the architecture while the incremental pipeline runs. Show the trigger and progressing stages, the deployed storefront and pod replacement. Leave time for questions within the ten-minute slot. Keep the submitted recording available as supporting evidence if a live download is slow.
+
+## Viva preparation
+
+| Question | Key point |
+| --- | --- |
+| Why Jenkins when the site uses Cloudflare? | The final requires Jenkins and server/container automation; AWS demonstrates the same app through that toolchain. |
+| Why Terraform and Ansible? | Terraform manages infrastructure and state. Ansible connects to configure software and deployments. |
+| Why remote state and locking? | Later builds must find the same infrastructure. S3 survives workspace cleanup, versioning supports recovery and locking prevents concurrent state writes. |
+| What stops a broken release? | Build/Selenium failures stop later stages. Deployment health checks also verify the source commit. |
+| What does Selenium test? | Search, account validation/sign-in, persisted cart CRUD, checkout validation, saved orders and cancellation through a browser. |
+| What does Kubernetes add? | Replica counts, service routing, readiness checks, rolling web updates and replacement of deleted web pods. |
+| Why one API pod? | This version uses local SQLite, with one API replica and persistent storage. Stateless tiers can scale. |
+| Does this survive EC2 failing? | It recovers pods on the running node. It does not provide multiple-node availability; the database volume depends on that server. |
+| Where are credentials? | Jenkins bindings provide the Docker Hub token and SSH key. Terraform uses temporary credentials from the Jenkins EC2 instance role. Git excludes tokens, private keys and Terraform state. |
+| How would you troubleshoot? | Start at the failed stage, inspect output/screenshots/logs, then check image tags, SSH access, pod events/readiness and API health. |
+| How would you recover from a bad image? | Redeploy a previously verified tag and check health. Web deployments retain rollout history; API releases must remain compatible with the saved database. |

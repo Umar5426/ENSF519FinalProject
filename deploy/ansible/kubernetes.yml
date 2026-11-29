@@ -1,0 +1,114 @@
+---
+- name: Deploy and demonstrate Kubernetes
+  hosts: application
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Render the application manifest
+      ansible.builtin.template:
+        src: ../kubernetes/store.yaml.j2
+        dest: /opt/ensf519/store.yaml
+        mode: "0644"
+
+    - name: Apply the application services, storage and deployments
+      ansible.builtin.command: k3s kubectl apply -f /opt/ensf519/store.yaml
+      register: applied
+      changed_when: "'created' in applied.stdout or 'configured' in applied.stdout"
+
+    - name: Wait for every application deployment
+      ansible.builtin.command:
+        argv: [k3s, kubectl, -n, ensf519, rollout, status, "deployment/{{ item }}", --timeout=240s]
+      loop: [api, web, gateway]
+      changed_when: false
+
+    - name: Check the Kubernetes API and database
+      ansible.builtin.uri:
+        url: http://127.0.0.1:30080/api/health
+        return_content: true
+      register: health
+      until: health.status == 200
+      retries: 30
+      delay: 3
+
+    - name: Check the Kubernetes release
+      ansible.builtin.assert:
+        that:
+          - health.json.status == 'ok'
+          - health.json.commit == release_commit[:12]
+
+    - name: Demonstrate scaling and recovery
+      block:
+        - name: Scale the storefront from two replicas to three
+          ansible.builtin.command: k3s kubectl -n ensf519 scale deployment/web --replicas=3
+          changed_when: true
+
+        - name: Wait for the extra storefront replica
+          ansible.builtin.command: k3s kubectl -n ensf519 rollout status deployment/web --timeout=180s
+          changed_when: false
+
+        - name: Show three running storefront replicas
+          ansible.builtin.command: k3s kubectl -n ensf519 get pods -l app=web -o wide
+          changed_when: false
+          register: scaled
+
+        - name: Print scaling evidence
+          ansible.builtin.debug:
+            var: scaled.stdout_lines
+
+        - name: Select a storefront pod for the recovery demonstration
+          ansible.builtin.command:
+            argv: [k3s, kubectl, -n, ensf519, get, pods, -l, app=web, -o, "jsonpath={.items[0].metadata.name}"]
+          changed_when: false
+          register: victim
+
+        - name: Delete one storefront pod
+          ansible.builtin.command:
+            argv: [k3s, kubectl, -n, ensf519, delete, pod, "{{ victim.stdout }}", --wait=true, --timeout=90s]
+          changed_when: true
+
+        - name: Wait until Kubernetes creates the replacement
+          ansible.builtin.command: k3s kubectl -n ensf519 get pods -l app=web -o json
+          changed_when: false
+          register: replacement
+          until:
+            - (replacement.stdout | from_json)['items'] | length == 3
+            - victim.stdout not in ((replacement.stdout | from_json)['items'] | map(attribute='metadata.name') | list)
+          retries: 30
+          delay: 2
+
+        - name: Wait for all three replacement-set pods to be ready
+          ansible.builtin.command: k3s kubectl -n ensf519 wait --for=condition=Ready pods -l app=web --timeout=180s
+          changed_when: false
+
+        - name: Verify service is available after recovery
+          ansible.builtin.uri:
+            url: http://127.0.0.1:30080/shop
+            status_code: 200
+
+        - name: Show the surviving pods and their replacement
+          ansible.builtin.command: k3s kubectl -n ensf519 get pods -l app=web -o wide
+          changed_when: false
+          register: recovered
+
+        - name: Print the replaced pod name and current pods
+          ansible.builtin.debug:
+            msg:
+              - "Deleted pod: {{ victim.stdout }}"
+              - "{{ recovered.stdout_lines }}"
+      always:
+        - name: Return to the normal two storefront replicas
+          ansible.builtin.command: k3s kubectl -n ensf519 scale deployment/web --replicas=2
+          changed_when: true
+
+    - name: Wait for the normal replica count
+      ansible.builtin.command: k3s kubectl -n ensf519 rollout status deployment/web --timeout=180s
+      changed_when: false
+
+    - name: Show the completed Kubernetes deployment
+      ansible.builtin.command: k3s kubectl -n ensf519 get deployments,pods,services,pvc -o wide
+      changed_when: false
+      register: completed
+
+    - name: Print final Kubernetes evidence
+      ansible.builtin.debug:
+        var: completed.stdout_lines

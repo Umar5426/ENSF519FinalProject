@@ -23,3 +23,13 @@ python_modules/
 .cloudflare/
 
 .worker-build/
+
+.ci/
+deploy/terraform/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+*.pem
