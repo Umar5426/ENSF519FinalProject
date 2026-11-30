@@ -111,6 +111,23 @@
       ansible.builtin.command: kubectl -n ensf519 rollout status deployment/web --timeout=180s
       changed_when: false
 
+    - name: Wait for the extra storefront pod to finish shutting down
+      ansible.builtin.command: kubectl -n ensf519 get pods -l app=web -o json
+      changed_when: false
+      register: normal_pods
+      until: (normal_pods.stdout | from_json)['items'] | length == 2
+      retries: 45
+      delay: 2
+
+    - name: Confirm both remaining storefront pods are ready
+      ansible.builtin.command: kubectl -n ensf519 wait --for=condition=Ready pods -l app=web --timeout=180s
+      changed_when: false
+
+    - name: Check the storefront after restoring two replicas
+      ansible.builtin.uri:
+        url: http://127.0.0.1:30080/shop
+        status_code: 200
+
     - name: Show the completed Kubernetes deployment
       ansible.builtin.command: kubectl -n ensf519 get deployments,pods,services,pvc -o wide
       changed_when: false
