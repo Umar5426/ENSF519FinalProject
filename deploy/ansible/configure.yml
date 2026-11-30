@@ -15,12 +15,22 @@
       changed_when: false
       failed_when: cloud_init.rc not in [0, 2]
 
-    - name: Install Docker and download tools
+    - name: Verify the Ansible connection
+      ansible.builtin.ping:
+
+    - name: Check whether Docker is already installed
+      ansible.builtin.command: docker --version
+      register: docker_version
+      changed_when: false
+      failed_when: false
+
+    - name: Install Docker on a fresh server
       ansible.builtin.apt:
-        name: [docker.io, curl, ca-certificates]
+        name: docker.io
         update_cache: true
         cache_valid_time: 3600
         state: present
+      when: docker_version.rc != 0
 
     - name: Start Docker
       ansible.builtin.systemd_service:
@@ -34,39 +44,6 @@
         state: directory
         mode: "0755"
 
-    - name: Download the official K3s installer
-      ansible.builtin.get_url:
-        url: https://get.k3s.io
-        dest: /opt/ensf519/install-k3s.sh
-        mode: "0700"
+    - name: Configure Minikube using the tutorial's none driver
+      ansible.builtin.import_tasks: tasks/minikube.yml
 
-    - name: Install the stable K3s release once
-      ansible.builtin.command:
-        cmd: /opt/ensf519/install-k3s.sh
-        creates: /usr/local/bin/k3s
-      environment:
-        INSTALL_K3S_CHANNEL: stable
-        INSTALL_K3S_EXEC: server --disable=traefik --disable=servicelb --write-kubeconfig-mode=600
-
-    - name: Keep Kubernetes running
-      ansible.builtin.systemd_service:
-        name: k3s
-        enabled: true
-        state: started
-
-    - name: Wait for a ready Kubernetes node
-      ansible.builtin.command: k3s kubectl wait --for=condition=Ready node --all --timeout=180s
-      changed_when: false
-      register: ready
-      until: ready.rc == 0
-      retries: 6
-      delay: 5
-
-    - name: Show the installed Kubernetes version
-      ansible.builtin.command: k3s kubectl get nodes -o wide
-      changed_when: false
-      register: nodes
-
-    - name: Print the node details for the recording
-      ansible.builtin.debug:
-        var: nodes.stdout_lines

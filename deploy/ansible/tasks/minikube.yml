@@ -1,0 +1,228 @@
+---
+# Based on Kubernetes Minikube Installation: Linux tools, containerd, then --driver=none.
+- name: Install the Minikube prerequisites from the tutorial
+  ansible.builtin.apt:
+    name: [curl, ca-certificates, socat, conntrack, iptables, iproute2]
+    update_cache: true
+    cache_valid_time: 3600
+    state: present
+
+- name: Download the Minikube package used in the tutorial
+  ansible.builtin.get_url:
+    url: https://github.com/kubernetes/minikube/releases/download/v1.39.0/minikube_1.39.0-0_amd64.deb
+    dest: /opt/ensf519/minikube.deb
+    mode: "0644"
+
+- name: Install Minikube
+  ansible.builtin.apt:
+    deb: /opt/ensf519/minikube.deb
+
+- name: Check for the old kubectl symlink installed by K3s
+  ansible.builtin.stat:
+    path: /usr/local/bin/kubectl
+    follow: false
+  register: old_kubectl
+
+- name: Remove only the old K3s kubectl symlink
+  ansible.builtin.file:
+    path: /usr/local/bin/kubectl
+    state: absent
+  when:
+    - old_kubectl.stat.islnk | default(false)
+    - "'k3s' in (old_kubectl.stat.lnk_source | default(''))"
+
+- name: Install kubectl matching the selected Kubernetes release
+  ansible.builtin.get_url:
+    url: https://dl.k8s.io/release/v1.35.10/bin/linux/amd64/kubectl
+    checksum: sha256:https://dl.k8s.io/release/v1.35.10/bin/linux/amd64/kubectl.sha256
+    dest: /usr/local/bin/kubectl
+    mode: "0755"
+
+- name: Download crictl for the selected Kubernetes minor release
+  ansible.builtin.get_url:
+    url: https://github.com/kubernetes-sigs/cri-tools/releases/download/v1.35.0/crictl-v1.35.0-linux-amd64.tar.gz
+    dest: /opt/ensf519/crictl.tar.gz
+    mode: "0644"
+
+- name: Install crictl
+  ansible.builtin.unarchive:
+    src: /opt/ensf519/crictl.tar.gz
+    dest: /usr/local/bin
+    remote_src: true
+
+- name: Create the CNI directory from the tutorial
+  ansible.builtin.file:
+    path: /opt/cni/bin
+    state: directory
+    mode: "0755"
+
+- name: Download the tutorial's CNI plugins
+  ansible.builtin.get_url:
+    url: https://github.com/containernetworking/plugins/releases/download/v1.9.0/cni-plugins-linux-amd64-v1.9.0.tgz
+    dest: /opt/ensf519/cni-plugins.tgz
+    mode: "0644"
+
+- name: Install the CNI plugins
+  ansible.builtin.unarchive:
+    src: /opt/ensf519/cni-plugins.tgz
+    dest: /opt/cni/bin
+    remote_src: true
+
+- name: Load the bridge networking module
+  ansible.builtin.command: modprobe br_netfilter
+  changed_when: false
+
+- name: Configure Kubernetes packet forwarding
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/99-ensf519-kubernetes.conf
+    mode: "0644"
+    content: |
+      net.bridge.bridge-nf-call-iptables = 1
+      net.ipv4.ip_forward = 1
+  register: forwarding
+
+- name: Apply the packet forwarding settings
+  ansible.builtin.command: sysctl --system
+  changed_when: forwarding.changed
+
+- name: Check whether containerd is already installed
+  ansible.builtin.command: containerd --version
+  register: containerd_version
+  changed_when: false
+  failed_when: false
+
+- name: Install containerd when Docker did not supply it
+  ansible.builtin.apt:
+    name: containerd
+    state: present
+  when: containerd_version.rc != 0
+
+- name: Create the containerd configuration directory
+  ansible.builtin.file:
+    path: /etc/containerd
+    state: directory
+    mode: "0755"
+
+- name: Read the default configuration for the installed containerd
+  ansible.builtin.command: containerd config default
+  changed_when: false
+  register: containerd_default
+
+- name: Configure containerd for Kubernetes
+  ansible.builtin.copy:
+    dest: /etc/containerd/config.toml
+    backup: true
+    mode: "0644"
+    content: "{{ containerd_default.stdout | regex_replace('SystemdCgroup = false', 'SystemdCgroup = true') }}\n"
+  register: containerd_config
+
+- name: Start containerd with its Kubernetes configuration
+  ansible.builtin.systemd_service:
+    name: containerd
+    enabled: true
+    state: "{{ 'restarted' if containerd_config.changed else 'started' }}"
+
+- name: Check whether the earlier K3s setup needs to be stopped
+  ansible.builtin.stat:
+    path: /etc/systemd/system/k3s.service
+  register: old_k3s
+
+- name: Check the one-time migration marker
+  ansible.builtin.stat:
+    path: /opt/ensf519/k3s-stopped-for-minikube
+  register: migration
+
+- name: Preserve the earlier cluster before switching to Minikube
+  when:
+    - old_k3s.stat.exists
+    - not migration.stat.exists
+  block:
+    - name: Stop the earlier K3s service
+      ansible.builtin.systemd_service:
+        name: k3s
+        enabled: false
+        state: stopped
+
+    - name: Stop the earlier K3s containers and release their network rules
+      ansible.builtin.command: /usr/local/bin/k3s-killall.sh
+      changed_when: true
+
+    - name: Check the earlier cluster's database storage
+      ansible.builtin.stat:
+        path: /var/lib/rancher/k3s/storage
+      register: old_storage
+
+    - name: Back up the earlier Kubernetes application data
+      ansible.builtin.command:
+        argv: [tar, -czf, /opt/ensf519/k3s-data-before-minikube.tar.gz, -C, /var/lib/rancher/k3s/storage, .]
+        creates: /opt/ensf519/k3s-data-before-minikube.tar.gz
+      when: old_storage.stat.exists
+
+    - name: Record that the earlier cluster has been stopped
+      ansible.builtin.copy:
+        dest: /opt/ensf519/k3s-stopped-for-minikube
+        mode: "0600"
+        content: "K3s stopped; its datastore and application data were retained.\n"
+
+- name: Check whether swap is enabled
+  ansible.builtin.command: swapon --noheadings --show
+  register: swap
+  changed_when: false
+
+- name: Disable swap for the Kubernetes node
+  ansible.builtin.command: swapoff -a
+  when: swap.stdout | length > 0
+  changed_when: true
+
+- name: Check Minikube status
+  ansible.builtin.command: minikube status
+  environment:
+    MINIKUBE_HOME: /root
+    KUBECONFIG: /root/.kube/config
+  register: minikube_status
+  changed_when: false
+  failed_when: false
+
+- name: Start Minikube on the EC2 host using the tutorial's none driver
+  ansible.builtin.command:
+    argv:
+      - minikube
+      - start
+      - --driver=none
+      - --container-runtime=containerd
+      - --kubernetes-version=v1.35.10
+      - --interactive=false
+  environment:
+    MINIKUBE_HOME: /root
+    KUBECONFIG: /root/.kube/config
+  when: minikube_status.rc != 0
+  changed_when: true
+
+- name: Wait for a ready Kubernetes node
+  ansible.builtin.command: kubectl wait --for=condition=Ready node --all --timeout=180s
+  environment:
+    KUBECONFIG: /root/.kube/config
+  changed_when: false
+  register: ready
+  until: ready.rc == 0
+  retries: 6
+  delay: 5
+
+- name: Show Minikube and the node details for the recording
+  ansible.builtin.command: "{{ item }}"
+  environment:
+    MINIKUBE_HOME: /root
+    KUBECONFIG: /root/.kube/config
+  loop:
+    - minikube status
+    - kubectl get nodes -o wide
+    - kubectl get storageclasses
+  changed_when: false
+  register: cluster_details
+
+- name: Print the Minikube evidence
+  ansible.builtin.debug:
+    msg: "{{ item.stdout_lines }}"
+  loop: "{{ cluster_details.results }}"
+  loop_control:
+    label: "{{ item.item }}"

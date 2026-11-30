@@ -112,7 +112,10 @@ REPORTS.mkdir(parents=True, exist_ok=True)
 class StoreJourney(unittest.TestCase):
     def setUp(self):
         options = webdriver.ChromeOptions()
-        for argument in ("--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--window-size=1440,1100"):
+        arguments = ["--no-sandbox", "--disable-dev-shm-usage", "--window-size=1440,1100"]
+        if os.getenv("HEADED") != "1":
+            arguments.insert(0, "--headless=new")
+        for argument in arguments:
             options.add_argument(argument)
         if os.getenv("CHROME_BINARY"):
             options.binary_location = os.environ["CHROME_BINARY"]
@@ -435,3 +438,4 @@ def runAnsible(String playbook) {
         }
     }
 }
+
