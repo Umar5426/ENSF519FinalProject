@@ -180,6 +180,18 @@ jobs:
                   path: /opt/ensf519
                   state: directory
                   mode: "0755"
+              - name: Start with leftover K3s command links
+                ansible.builtin.file:
+                  src: /usr/local/bin/k3s
+                  dest: "/usr/local/bin/{{ item }}"
+                  state: link
+                  force: true
+                loop: [crictl, ctr]
+              - name: Start with the previous runtime endpoint
+                ansible.builtin.copy:
+                  dest: /etc/crictl.yaml
+                  mode: "0644"
+                  content: "runtime-endpoint: unix:///run/k3s/containerd/containerd.sock\n"
               - ansible.builtin.import_tasks: ../deploy/ansible/tasks/minikube.yml
           YAML
           .ci/ansible/bin/ansible-playbook -i .ci/inventory.ini .ci/minikube.yml

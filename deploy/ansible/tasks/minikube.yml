@@ -17,19 +17,23 @@
   ansible.builtin.apt:
     deb: /opt/ensf519/minikube.deb
 
-- name: Check for the old kubectl symlink installed by K3s
+- name: Check for command symlinks installed by K3s
   ansible.builtin.stat:
-    path: /usr/local/bin/kubectl
+    path: "/usr/local/bin/{{ item }}"
     follow: false
-  register: old_kubectl
+  loop: [kubectl, crictl, ctr]
+  register: old_k3s_commands
 
-- name: Remove only the old K3s kubectl symlink
+- name: Remove only the command symlinks pointing to K3s
   ansible.builtin.file:
-    path: /usr/local/bin/kubectl
+    path: "{{ item.stat.path }}"
     state: absent
+  loop: "{{ old_k3s_commands.results }}"
+  loop_control:
+    label: "{{ item.item }}"
   when:
-    - old_kubectl.stat.islnk | default(false)
-    - "'k3s' in (old_kubectl.stat.lnk_source | default(''))"
+    - item.stat.islnk | default(false)
+    - "'k3s' in (item.stat.lnk_source | default(''))"
 
 - name: Install kubectl matching the selected Kubernetes release
   ansible.builtin.get_url:
@@ -164,6 +168,25 @@
         mode: "0600"
         content: "K3s stopped; its datastore and application data were retained.\n"
 
+- name: Point crictl at the system containerd socket
+  ansible.builtin.copy:
+    dest: /etc/crictl.yaml
+    backup: true
+    mode: "0644"
+    content: |
+      runtime-endpoint: unix:///run/containerd/containerd.sock
+      image-endpoint: unix:///run/containerd/containerd.sock
+      timeout: 10
+      debug: false
+
+- name: Check the container runtime before starting Minikube
+  ansible.builtin.command: crictl version
+  changed_when: false
+  register: cri_runtime
+  until: cri_runtime.rc == 0
+  retries: 5
+  delay: 2
+
 - name: Check whether swap is enabled
   ansible.builtin.command: swapon --noheadings --show
   register: swap
@@ -190,6 +213,8 @@
       - start
       - --driver=none
       - --container-runtime=containerd
+      - --cri-socket=/run/containerd/containerd.sock
+      - --memory=2048mb
       - --kubernetes-version=v1.35.10
       - --interactive=false
   environment:
