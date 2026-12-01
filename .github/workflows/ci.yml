@@ -130,9 +130,13 @@ jobs:
   containers:
     name: Docker images and gateway
     needs: pipeline
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Build the release images
         run: |
           docker build --pull --build-arg DEPLOY_COMMIT="$GITHUB_SHA" -t ensf519-web:check .
@@ -160,12 +164,64 @@ jobs:
           PY
           curl --fail --silent --show-error http://127.0.0.1:18080/shop -o /tmp/ensf519-shop.html
           docker ps
+      - name: Check the tutorial Minikube deployment on Ubuntu
+        run: |
+          set -euo pipefail
+          mkdir -p .ci
+          python -m venv .ci/ansible
+          .ci/ansible/bin/pip install ansible-core==2.19.3
+          printf '[application]\n127.0.0.1 ansible_connection=local\n' > .ci/inventory.ini
+          cat > .ci/minikube.yml <<'YAML'
+          - hosts: application
+            become: true
+            gather_facts: false
+            tasks:
+              - ansible.builtin.file:
+                  path: /opt/ensf519
+                  state: directory
+                  mode: "0755"
+              - name: Start with leftover K3s command links
+                ansible.builtin.file:
+                  src: /usr/local/bin/k3s
+                  dest: "/usr/local/bin/{{ item }}"
+                  state: link
+                  force: true
+                loop: [crictl, ctr]
+              - name: Start with the previous runtime endpoint
+                ansible.builtin.copy:
+                  dest: /etc/crictl.yaml
+                  mode: "0644"
+                  content: "runtime-endpoint: unix:///run/k3s/containerd/containerd.sock\n"
+              - ansible.builtin.import_tasks: ../deploy/ansible/tasks/minikube.yml
+          YAML
+          .ci/ansible/bin/ansible-playbook -i .ci/inventory.ini .ci/minikube.yml
+          docker save ensf519-web:check ensf519-api:check ensf519-gateway:check -o .ci/images.tar
+          sudo -H minikube image load "$PWD/.ci/images.tar"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          Path(".ci/release.json").write_text(json.dumps({
+              "web_image": "ensf519-web:check",
+              "api_image": "ensf519-api:check",
+              "gateway_image": "ensf519-gateway:check",
+              "release_commit": os.environ["GITHUB_SHA"],
+              "public_ip": "127.0.0.1",
+          }))
+          PY
+          .ci/ansible/bin/ansible-playbook -i .ci/inventory.ini \
+            --extra-vars @.ci/release.json deploy/ansible/kubernetes.yml
       - name: Show container logs
         if: always()
         run: |
           for container in ensf519-check-api ensf519-check-web ensf519-check-gateway; do
             docker logs "$container" || true
           done
+          if command -v minikube > /dev/null; then
+            sudo -H minikube status || true
+            sudo -H kubectl -n ensf519 get pods,services,pvc -o wide || true
+            sudo -H kubectl -n ensf519 get events --sort-by=.lastTimestamp || true
+          fi
 
   deploy:
     name: Deploy verified source to Cloudflare
@@ -192,3 +248,4 @@ jobs:
         run: |
           uv run --group dev pywrangler deploy --var DEPLOY_COMMIT:$DEPLOY_COMMIT
           curl --fail --retry 3 --retry-delay 3 https://ensf519-northline.umar5426.workers.dev/api/health
+

@@ -10,7 +10,7 @@ metadata:
   namespace: ensf519
 spec:
   accessModes: [ReadWriteOnce]
-  storageClassName: local-path
+  storageClassName: standard
   resources:
     requests:
       storage: 1Gi
@@ -168,3 +168,4 @@ spec:
   selector: {app: gateway}
   ports:
     - {port: 80, targetPort: 80, nodePort: 30080}
+

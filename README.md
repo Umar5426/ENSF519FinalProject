@@ -20,13 +20,39 @@ Development is on the **Final** branch. Jenkinsfile implements the required sequ
 | Selenium browser tests | Four Chrome journeys covering search, accounts, saved cart CRUD, checkout and order cancellation; JUnit results and screenshots |
 | Docker image build and push | Web, API and gateway images tagged with commit SHA and build number |
 | Terraform server deployment | AWS VPC, public subnet, network rules, SSH public key and Ubuntu EC2 instance |
-| Ansible server configuration | SSH connection, Docker installation and a ready K3s Kubernetes node |
+| Ansible server configuration | SSH connection, Docker installation and a ready Minikube Kubernetes node |
 | Run application containers | Three Docker containers, persistent database volume and storefront on port 8080 |
 | Kubernetes orchestration | Deployments, services, persistent storage, scale web from two pods to three, delete a pod, verify replacement and restore two replicas |
 
 Selenium source lives inside Jenkinsfile. Jenkins creates its temporary script and reports under the ignored .ci/ directory. A failing test stops publishing and deployment. The deployed API must report the source commit used to build the images. GitHub Actions also runs the embedded browser checks and validates the infrastructure source on pushes to Final; the required demonstration runs in Jenkins.
 
-The AWS demonstration runs separately from the existing Cloudflare site. It uses one t3.medium application server with K3s. Web and gateway each run two replicas; the SQLite API runs one replica with a persistent volume and a Recreate update strategy. Only the stateless tiers are scaled. Pod recovery works on the running node; this setup does not provide resilience to losing that node. Docker and Kubernetes use separate databases. Both retain records across container replacement, but destroying EC2 removes its local database volumes.
+The AWS demonstration runs separately from the existing Cloudflare site. It uses one t3.medium application server with Minikube. Web and gateway each run two replicas; the SQLite API runs one replica with a persistent volume and a Recreate update strategy. Only the stateless tiers are scaled. Pod recovery works on the running node; this setup does not provide resilience to losing that node. Docker and Kubernetes use separate databases. Both retain records across container replacement, but destroying EC2 removes its local database volumes.
+
+### Tutorial basis
+
+The final demonstration combines the course exercises with this storefront:
+
+| Course material | Work in this repository |
+| --- | --- |
+| Git classroom handout | Development on Final, review and merge to main, then a main-branch push |
+| Selenium Python demo and Amazon example | Python WebDriver, Chrome, element locators, explicit waits and browser interactions |
+| Jenkins installation notes | Ubuntu Jenkins service and jobs that execute the build and test commands |
+| Docker installation, Dockerfile and assignment | Build an application image, log in, push to Docker Hub, pull and run with port mapping |
+| aws.tf and Ubuntu commands | AWS provider, Ubuntu AMI, EC2 resource, variables, outputs, plan and apply |
+| Ansible installation steps | Inventory, SSH authentication, ping and remote configuration |
+| Kubernetes Minikube Installation | Minikube with the none driver on Linux, containerd, CNI tools, minikube status and kubectl |
+
+The storefront is the application under test. Maven/JaCoCo apply to the tutorial's Java examples; this application uses Next.js and Python. The separate Docker assignment asks for an Ubuntu/Apache image created with docker commit and a screenshot PDF. Those are that assignment's deliverables. The final project's announcement specifically requires Docker image build and push in Jenkins.
+
+Minikube 1.39.0 follows the supplied installation handout. Kubernetes and kubectl are pinned to 1.35.10, with crictl 1.35.0, to keep the demo compatible with the Ubuntu server's containerd installation. The tutorial's printed kubectl 1.31 client warning is avoided by installing a matching client. The S3 backend and Jenkins credential bindings support repeatable runs and credential handling; they are not additional demonstration stages.
+
+### First Minikube rehearsal
+
+The configuration playbook installs the Minikube prerequisites and runs minikube start --driver=none --container-runtime=containerd. Complete this initial setup before the timed presentation; downloads can take longer than an incremental run.
+
+On a server used by the earlier K3s version, the playbook stops that cluster, releases its network rules and backs up its application storage to /opt/ensf519/k3s-data-before-minikube.tar.gz. It retains the K3s datastore and does not uninstall K3s. Minikube starts a separate cluster and a new application PVC; the old Kubernetes records are not automatically imported. The Docker database volume remains separate.
+
+Rehearse the Final branch with DEPLOY=true. Check minikube status, a Ready node, the standard storage class, all deployments and both storefront health checks. An earlier successful K3s build is historical evidence; it does not verify this Minikube change. After a successful rehearsal, merge and record a fresh main-branch webhook run.
 
 ### Jenkins setup
 
@@ -91,6 +117,28 @@ Set DEPLOY=true for a full rehearsal on Final. The main branch always runs all e
 Jenkins archives JUnit results, screenshots, application logs and successful deployment metadata. Temporary browser data, scripts, registry credentials and plan files are cleaned afterward. Terraform state remains in S3. Keep the Jenkins host and application VM available for the viva; rehearse an incremental run after the initial downloads and installation.
 
 After evaluation, initialize Terraform with the same state bucket, key and region and run terraform destroy from deploy/terraform. Supply the same TF_VAR_region, TF_VAR_jenkins_cidr and TF_VAR_ssh_public_key values, and review the destroy plan. The Jenkins host and state bucket need separate cleanup.
+
+### Visible Chrome recording for Assignment 1
+
+Assignment 1 asks for Python scripts, a PDF describing each test case and a recording where the browser opens and performs a test. Jenkins normally runs Chrome headlessly. To demonstrate the same tests visibly on your Mac, install Chrome, create a Python virtual environment, install selenium==4.38.0, and extract the embedded script into a temporary local file:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install selenium==4.38.0
+python - <<'PY'
+import tempfile
+from pathlib import Path
+source = Path("Jenkinsfile").read_text().split("cat > .ci/browser_checks.py <<'PY'\n", 1)[1].split("\nPY\n", 1)[0]
+folder = Path(tempfile.gettempdir()) / "ensf519-browser-demo"
+folder.mkdir(exist_ok=True)
+(folder / "browser_checks.py").write_text(source)
+print(folder / "browser_checks.py")
+PY
+BASE_URL=http://localhost:3000 HEADED=1 python "${TMPDIR:-/tmp}/ensf519-browser-demo/browser_checks.py"
+```
+
+Start the local application with npm run dev in a separate terminal first. Alternatively, set BASE_URL to the deployed Docker or Kubernetes storefront shown by Terraform. Leave SELENIUM_URL unset so webdriver.Chrome() opens local Chrome through Selenium Manager. The script runs all four cases; a recording may show any one case for Assignment 1. Its test report and screenshots go under .ci/reports in the current directory. Keep generated scripts, virtual environments and test data out of Git. The Assignment 1 PDF and visible-browser recording are separate from the final project's Jenkins recording and live demonstration.
 
 ## Run locally
 
@@ -191,3 +239,4 @@ See [the demonstration guide](docs/demonstration.md) for the final project recor
 ## Assets
 
 Product illustrations are original SVGs generated by `scripts/catalog-art.py`. The landscape image is supplied by [Unsplash](https://images.unsplash.com/photo-1464822759023-fed622ff2c3b). Fonts are DM Sans and Manrope, available under the SIL Open Font License.
+
