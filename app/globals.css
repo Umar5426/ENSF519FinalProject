@@ -63,13 +63,12 @@
 }
 
 :root {
-  --ink: #3e321d;
-  --dark: #49371d;
-  --muted: #71674f;
-  --line: #e9dfb7;
-  --soft: #fff9df;
-  --accent: #f7e7a0;
-  --accent-hover: #efdb88;
+  --ink: #18362e;
+  --dark: #153c32;
+  --muted: #747d77;
+  --line: #e4e8e2;
+  --soft: #f4f6f1;
+  --orange: #f4a66a;
   --danger: #9b392d;
   --radius: 5px;
 }
@@ -82,7 +81,7 @@ html {
 }
 body {
   margin: 0;
-  background: #fffdf4;
+  background: #fff;
   color: var(--ink);
   font-family: "DM Sans", Arial, sans-serif;
   font-size: 16px;
@@ -166,22 +165,22 @@ b {
   font-weight: 650;
 }
 ::selection {
-  background: #f5df80;
+  background: #f9cba4;
 }
 a:hover {
-  color: #745418;
+  color: #456b51;
 }
 button:hover {
-  color: #745418;
+  color: #456b51;
 }
 :focus-visible {
-  outline: 3px solid #a57913;
+  outline: 3px solid #d58545;
   outline-offset: 4px;
 }
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid #a47a21;
+  outline: 2px solid #618571;
   outline-offset: 1px;
 }
 .container {
@@ -222,29 +221,28 @@ textarea:focus {
   transform: translateY(-1px);
 }
 .button.primary {
-  background: var(--accent);
-  color: var(--ink);
-  border-color: #d9bd5e;
+  background: var(--ink);
+  color: white;
 }
 .button.primary:hover {
-  background: var(--accent-hover);
+  background: #2a5143;
 }
 .button.orange {
-  background: var(--accent);
-  color: #3e321d;
+  background: var(--orange);
+  color: #203c2f;
 }
 .button.orange:hover {
-  background: var(--accent-hover);
+  background: #ffc38b;
 }
 .button.outline {
-  border-color: #efe3b5;
+  border-color: #cbd4c9;
   background: white;
 }
 .button.outline:hover {
-  background: #fcf9f0;
+  background: #f2f5ef;
 }
 .button.light {
-  background: #f8f3df;
+  background: #e8eee2;
   color: var(--ink);
 }
 .button.danger {
@@ -272,7 +270,7 @@ textarea:focus {
   border-radius: 4px;
 }
 .icon-button:hover {
-  background: #fbf7eb;
+  background: #eef2ec;
 }
 .text-link,
 .text-button {
@@ -302,8 +300,8 @@ textarea:focus {
 .announcement {
   height: 33px;
   padding: 0 55px;
-  background: #f7e7a0;
-  color: #49371d;
+  background: #173b30;
+  color: #f1f4eb;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -318,7 +316,7 @@ textarea:focus {
 .header {
   height: 94px;
   border-bottom: 1px solid var(--line);
-  background: #fff9df;
+  background: #fff;
   position: sticky;
   top: 0;
   z-index: 40;
@@ -391,7 +389,7 @@ textarea:focus {
   font-size: 0.875rem;
 }
 .bag-count {
-  background: #6e541f;
+  background: #173c31;
   color: white;
   border-radius: 50%;
   height: 21px;
@@ -411,7 +409,7 @@ textarea:focus {
   width: 230px;
   background: #fff;
   padding: 20px;
-  box-shadow: 0 7px 35px #2f271a1c;
+  box-shadow: 0 7px 35px #1633261c;
   border: 1px solid var(--line);
   border-radius: 4px;
   display: grid;
@@ -451,8 +449,8 @@ textarea:focus {
   position: relative;
   min-height: 520px;
   overflow: hidden;
-  background: #f7e7a0;
-  color: var(--ink);
+  background: #203e35;
+  color: white;
   isolation: isolate;
 }
 .hero-image {
@@ -467,8 +465,8 @@ textarea:focus {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, #fff4b8f5 0%, #fff0b4db 32%, #f8e7aa30 72%),
-    linear-gradient(0deg, #f7e7a066, transparent 60%);
+    linear-gradient(90deg, #0e2929eb 0%, #143435b5 32%, #1937380c 72%),
+    linear-gradient(0deg, #102e265e, transparent 60%);
   z-index: -2;
 }
 .hero-content {
@@ -483,13 +481,13 @@ textarea:focus {
   align-items: center;
   gap: 9px;
   margin-bottom: 21px;
-  color: #655022;
+  color: #e0e9d9;
 }
 .hero-eyebrow > span {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #866324;
+  background: #f2bc83;
 }
 .hero h1 {
   font-size: clamp(4.3rem, 6.5vw, 6rem);
@@ -502,11 +500,11 @@ textarea:focus {
   font-family: Georgia, serif;
   font-weight: 400;
   letter-spacing: -0.06em;
-  color: #79581c;
+  color: #f5c29b;
 }
 .hero p {
   font-size: 1rem;
-  color: #594a2b;
+  color: #e2e6dc;
   line-height: 1.7;
 }
 .hero-buttons {
@@ -517,11 +515,11 @@ textarea:focus {
 }
 .hero-story {
   font-size: 0.875rem;
-  border-bottom: 1px solid #9b7d39;
+  border-bottom: 1px solid #b1c4b5;
   padding-bottom: 3px;
 }
 .hero-story:hover {
-  color: #61450f;
+  color: #f4bb8b;
 }
 .hero-caption {
   font-size: 0.75rem;
@@ -529,20 +527,17 @@ textarea:focus {
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #65522d;
+  color: #c1d0c0;
   margin-top: 37px;
 }
 .hero-location {
-  background: #fff4b8e6;
-  padding: 10px 14px;
-  border-radius: var(--radius);
   position: absolute;
   right: 58px;
   bottom: 35px;
   display: flex;
   align-items: center;
   gap: 13px;
-  color: #49371d;
+  color: #eff4e6;
   font-size: 0.75rem;
   letter-spacing: 0.09em;
 }
@@ -550,17 +545,17 @@ textarea:focus {
   display: block;
   font-size: 0.75rem;
   letter-spacing: 0.14em;
-  color: #65522d;
+  color: #d5dfcf;
   margin-top: 3px;
 }
 .brand-note {
   padding: 20px 56px;
-  background: #fbf8ed;
+  background: #f0f3ed;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid #f6efd5;
+  border-bottom: 1px solid #e2e8dc;
   font-size: 0.875rem;
 }
 .note-end {
@@ -591,7 +586,7 @@ textarea:focus {
   font-size: 0.875rem;
 }
 .section-heading .eyebrow {
-  color: #7d6845;
+  color: #717e6d;
   font-size: 0.75rem;
   margin-bottom: 13px;
 }
@@ -613,11 +608,11 @@ textarea:focus {
   white-space: nowrap;
 }
 .category-tabs button:hover {
-  background: #fbf8ed;
+  background: #f1f4ed;
 }
 .category-tabs button.selected {
-  background: #f8f3e0;
-  border-color: #f1e6be;
+  background: #e8eee3;
+  border-color: #d0dccb;
   font-weight: 600;
 }
 .catalog-toolbar {
@@ -679,7 +674,7 @@ textarea:focus {
   gap: 24px;
   align-items: center;
   padding: 25px;
-  background: #fcfaf2;
+  background: #f6f8f3;
   border: 1px solid var(--line);
   border-radius: 4px;
   margin-bottom: 22px;
@@ -715,7 +710,7 @@ textarea:focus {
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid #f4eccd;
+  border: 1px solid #dce2d8;
   border-radius: 4px;
   padding: 0 12px;
   background: #fff;
@@ -743,7 +738,7 @@ textarea:focus {
 .active-filters button {
   font-size: 0.75rem;
   padding: 5px 10px;
-  background: #f8f3e0;
+  background: #e9eee3;
   border-radius: 3px;
   display: flex;
   align-items: center;
@@ -765,7 +760,7 @@ textarea:focus {
 .product-visual {
   position: relative;
   aspect-ratio: 1/1.02;
-  background: #fbf8ec;
+  background: #f1f3ec;
   border-radius: 5px;
   overflow: hidden;
 }
@@ -773,13 +768,13 @@ textarea:focus {
   background: #f2f0eb;
 }
 .category-2 {
-  background: #faf6e7;
+  background: #eef1e8;
 }
 .category-3 {
   background: #f3eee5;
 }
 .category-4 {
-  background: #fbf7ea;
+  background: #eef2eb;
 }
 .product-visual > a {
   width: 100%;
@@ -801,8 +796,8 @@ textarea:focus {
   top: 14px;
   left: 14px;
   background: #fffdf3eb;
-  color: #615135;
-  border: 1px solid #f5edcf;
+  color: #475541;
+  border: 1px solid #e2e5d7;
   padding: 4px 8px;
   border-radius: 3px;
   font-size: 0.75rem;
@@ -850,10 +845,10 @@ textarea:focus {
   width: 100%;
   gap: 8px;
   padding: 9px;
-  border: 1px solid #f5edcf;
+  border: 1px solid #dde4d8;
   border-radius: 4px;
   font-size: 0.875rem;
-  box-shadow: 0 3px 10px #251f1508;
+  box-shadow: 0 3px 10px #12281908;
 }
 .product-card:hover .quick-add,
 .product-card:focus-within .quick-add {
@@ -866,7 +861,7 @@ textarea:focus {
 .product-category {
   text-transform: uppercase;
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #7c8777;
   letter-spacing: 0.09em;
   display: block;
   margin-bottom: 7px;
@@ -895,7 +890,7 @@ textarea:focus {
 .product-price del {
   display: block;
   font-weight: 400;
-  color: #7d6845;
+  color: #93988f;
   font-size: 0.75rem;
 }
 .product-color {
@@ -916,7 +911,7 @@ textarea:focus {
   display: flex;
   gap: 4px;
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #878c81;
   align-items: center;
   min-height: 20px;
 }
@@ -924,7 +919,7 @@ textarea:focus {
   color: #a18248;
 }
 .product-rating b {
-  color: #6d5b3c;
+  color: #515d4c;
 }
 .stock-overlay {
   position: absolute;
@@ -946,7 +941,7 @@ textarea:focus {
 }
 .skeleton-card > div {
   aspect-ratio: 1;
-  background: linear-gradient(90deg, #fbf9ee, #f9f4e1, #fbf9ee);
+  background: linear-gradient(90deg, #f2f4ee, #e9eee4, #f2f4ee);
   background-size: 200% 100%;
   border-radius: 4px;
   animation: shimmer 2s linear infinite;
@@ -956,7 +951,7 @@ textarea:focus {
   height: 12px;
   margin-top: 15px;
   width: 65%;
-  background: #fbf8ed;
+  background: #f1f4ed;
 }
 .skeleton-card > span:last-child {
   width: 40%;
@@ -967,7 +962,7 @@ textarea:focus {
   }
 }
 .adventure-banner {
-  background: #f7f1da;
+  background: #e4ebde;
   position: relative;
   min-height: 370px;
   border-radius: 6px;
@@ -985,8 +980,8 @@ textarea:focus {
     ellipse at 85% 100%,
     transparent 0,
     transparent 30px,
-    #7461400c 31px,
-    #7461400c 32px,
+    #526a4a0c 31px,
+    #526a4a0c 32px,
     transparent 33px,
     transparent 52px
   );
@@ -994,14 +989,14 @@ textarea:focus {
 }
 .adventure-banner .eyebrow {
   font-size: 0.75rem;
-  color: #856f49;
+  color: #62735b;
 }
 .adventure-banner h2 {
   font-size: 2.6rem;
   line-height: 1.15;
 }
 .adventure-banner p {
-  color: #86704a;
+  color: #64735d;
   font-size: 0.875rem;
 }
 .adventure-banner > div {
@@ -1029,7 +1024,7 @@ textarea:focus {
   top: 80px;
   width: 111px;
   height: 111px;
-  border: 1px solid #7d6845;
+  border: 1px solid #849477;
   border-radius: 50%;
   display: flex;
   flex-direction: column;
@@ -1037,8 +1032,8 @@ textarea:focus {
   justify-content: center;
   gap: 5px;
   transform: rotate(10deg);
-  background: #f8f2dc;
-  color: #725f3f;
+  background: #e7eddf;
+  color: #516b46;
 }
 .pack-seal > span {
   font-size: 0.75rem;
@@ -1053,7 +1048,7 @@ textarea:focus {
   right: 30px;
   font-size: 0.75rem;
   letter-spacing: 0.15em;
-  color: #7d6845;
+  color: #819176;
 }
 .benefits {
   display: grid;
@@ -1077,15 +1072,15 @@ textarea:focus {
 .benefits small {
   display: block;
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #7b8577;
 }
 .footer {
-  background: #f6e6a5;
-  color: #49371d;
+  background: #173a30;
+  color: #e9efe3;
   padding: 55px 0 0;
 }
 .footer .brand {
-  color: #49371d;
+  color: #e9efe3;
 }
 .footer-grid {
   display: grid;
@@ -1096,14 +1091,14 @@ textarea:focus {
 .footer-grid > div > p {
   font-size: 0.875rem;
   line-height: 1.8;
-  color: #655838;
+  color: #b7c7b6;
   margin-top: 22px;
   margin-bottom: 20px;
 }
 .footer-location {
   font-size: 0.75rem;
   letter-spacing: 0.13em;
-  color: #655838;
+  color: #a6bda7;
 }
 .footer-grid > div > h3 {
   font-family: "DM Sans", sans-serif;
@@ -1114,20 +1109,20 @@ textarea:focus {
 }
 .footer-grid > div > a:not(.brand) {
   font-size: 0.875rem;
-  color: #655838;
+  color: #bacbbb;
   display: block;
   margin-bottom: 10px;
 }
 .footer a:hover {
-  color: #61450f;
+  color: #fff;
 }
 .footer-grid .footer-callout {
   padding-left: 30px;
-  border-left: 1px solid #73603f;
+  border-left: 1px solid #4c6655;
 }
 .footer-callout .eyebrow {
   font-size: 0.75rem;
-  color: #655838;
+  color: #b4c6b0;
   letter-spacing: 0.1em;
 }
 .footer-grid .footer-callout h3 {
@@ -1139,7 +1134,7 @@ textarea:focus {
 }
 .footer-grid .footer-callout a {
   display: inline-flex !important;
-  color: #4c402a !important;
+  color: #2d4939 !important;
   font-size: 0.75rem !important;
   min-height: 40px;
   padding: 9px 15px;
@@ -1148,15 +1143,15 @@ textarea:focus {
   display: flex;
   justify-content: space-between;
   gap: 15px;
-  border-top: 1px solid #6a593b;
+  border-top: 1px solid #45604e;
   padding: 21px 0;
-  color: #655838;
+  color: #afc0ab;
   font-size: 0.75rem;
 }
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: #221d137d;
+  background: #0f261b7d;
   z-index: 100;
   display: flex;
   align-items: center;
@@ -1184,7 +1179,7 @@ textarea:focus {
 }
 .modal .eyebrow {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #7b856f;
   margin-top: 4px;
 }
 .modal > .muted {
@@ -1220,7 +1215,7 @@ label textarea {
 input,
 select,
 textarea {
-  border: 1px solid #f3e9c7;
+  border: 1px solid #d6dfd3;
   border-radius: 4px;
   background: white;
   min-height: 46px;
@@ -1231,16 +1226,16 @@ textarea {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #7d6845;
+  color: #9a9f96;
 }
 input:read-only {
-  background: #fcfaf2;
-  color: #7d6845;
+  background: #f5f6f2;
+  color: #808a7a;
 }
 label small {
   display: block;
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #7c8776;
   margin-top: 5px;
   font-weight: 400;
 }
@@ -1300,14 +1295,14 @@ textarea {
   bottom: 26px;
   left: 50%;
   transform: translateX(-50%);
-  background: #372e1f;
+  background: #183e30;
   color: white;
   padding: 15px 18px;
   display: flex;
   align-items: center;
   gap: 12px;
   z-index: 200;
-  box-shadow: 0 7px 40px #1f1a1122;
+  box-shadow: 0 7px 40px #0c241b22;
   border-radius: 5px;
   font-size: 0.875rem;
   max-width: calc(100% - 32px);
@@ -1339,7 +1334,7 @@ textarea {
   gap: 8px;
 }
 .empty-state > svg {
-  color: #7d6845;
+  color: #8c9d80;
   margin-bottom: 14px;
 }
 .empty-state h1,
@@ -1397,7 +1392,7 @@ textarea {
   margin-bottom: 14px;
 }
 .shipping-progress {
-  background: #fbf7eb;
+  background: #f0f5e9;
   padding: 15px;
   margin: 22px 0 15px;
   border-radius: 4px;
@@ -1408,14 +1403,14 @@ textarea {
 }
 .shipping-progress > div {
   height: 3px;
-  background: #f2e7c1;
+  background: #d5decd;
   border-radius: 3px;
   overflow: hidden;
 }
 .shipping-progress > div > span {
   display: block;
   height: 100%;
-  background: #746140;
+  background: #516e46;
 }
 .bag-item {
   display: grid;
@@ -1426,7 +1421,7 @@ textarea {
   padding: 21px 0;
 }
 .bag-item > a > img {
-  background: #fbf8ed;
+  background: #f2f4ed;
   border-radius: 4px;
   width: 90px;
   height: 100px;
@@ -1446,7 +1441,7 @@ textarea {
 }
 .quantity-control {
   display: inline-flex;
-  border: 1px solid #f2e8c2;
+  border: 1px solid #d5dece;
   border-radius: 4px;
   height: 34px;
   align-items: center;
@@ -1493,7 +1488,7 @@ textarea {
 }
 .breadcrumb {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #7d8876;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -1501,7 +1496,7 @@ textarea {
   padding-bottom: 24px;
 }
 .breadcrumb a {
-  color: #736040;
+  color: #53674c;
 }
 .product-detail {
   display: grid;
@@ -1519,7 +1514,7 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #fbf8ed;
+  background-color: #f1f4ec;
 }
 .detail-visual img {
   width: 100%;
@@ -1536,12 +1531,12 @@ textarea {
   bottom: 24px;
   font-size: 0.75rem;
   letter-spacing: 0.13em;
-  color: #7d6845;
+  color: #8b967f;
   text-align: center;
 }
 .detail-info > .eyebrow {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #7b856e;
   margin: 5px 0 10px;
 }
 .detail-info h1 {
@@ -1555,7 +1550,7 @@ textarea {
   align-items: center;
   gap: 8px;
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #7c806f;
   margin-bottom: 21px;
 }
 .detail-rating a {
@@ -1577,7 +1572,7 @@ textarea {
 }
 .detail-price del {
   font-size: 0.95rem;
-  color: #7d6845;
+  color: #919589;
 }
 .detail-price > span {
   font-size: 0.75rem;
@@ -1587,11 +1582,11 @@ textarea {
   border-radius: 3px;
 }
 .detail-price small {
-  color: #7d6845;
+  color: #969e8f;
   font-size: 0.75rem;
 }
 .detail-description {
-  color: #7d6845;
+  color: #76806e;
   font-size: 0.9rem;
   line-height: 1.85;
   border-bottom: 1px solid var(--line);
@@ -1620,7 +1615,7 @@ textarea {
   margin-bottom: 10px;
 }
 .size-label > span {
-  color: #7d6845;
+  color: #929a87;
 }
 .size-options {
   display: flex;
@@ -1629,23 +1624,23 @@ textarea {
   margin-bottom: 16px;
 }
 .size-options button {
-  border: 1px solid #f4eccc;
+  border: 1px solid #dce3d6;
   border-radius: 4px;
   min-width: 44px;
   padding: 8px 12px;
   font-size: 0.875rem;
 }
 .size-options button.selected {
-  background: #faf7e9;
-  border-color: #725f3f;
-  color: #4c402a;
+  background: #eff3e9;
+  border-color: #536c45;
+  color: #2e4e28;
 }
 .stock-note {
   font-size: 0.75rem;
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #7d6845;
+  color: #7c8970;
   margin-bottom: 18px;
 }
 .stock-note > span {
@@ -1676,7 +1671,7 @@ textarea {
   display: grid;
   gap: 9px;
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #75836b;
   border-bottom: 1px solid var(--line);
 }
 .detail-delivery > span {
@@ -1701,15 +1696,15 @@ textarea {
   justify-content: space-between;
   gap: 15px;
   padding: 7px 0;
-  color: #7d6845;
+  color: #7e8974;
 }
 .product-accordion dd {
   margin: 0;
-  color: #5f5035;
+  color: #435e36;
 }
 .product-accordion p {
   margin: 16px 0 0;
-  color: #7d6845;
+  color: #77836d;
 }
 .product-accordion a {
   text-decoration: underline;
@@ -1726,12 +1721,12 @@ textarea {
   padding: 35px 0;
   text-align: center;
   font-size: 0.875rem;
-  color: #7d6845;
+  color: #849177;
   border-top: 1px solid var(--line);
 }
 .review-form {
   padding: 25px;
-  background: #fcfaf2;
+  background: #f5f7f0;
   border: 1px solid var(--line);
   border-radius: 4px;
   margin-bottom: 30px;
@@ -1754,7 +1749,7 @@ textarea {
   font-size: 0.875rem;
 }
 .avatar {
-  background: #f7f1db;
+  background: #e7edde;
   display: grid;
   place-items: center;
   width: 33px;
@@ -1765,7 +1760,7 @@ textarea {
 .review-author small {
   display: block;
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #8a9580;
 }
 .verified {
   display: flex;
@@ -1773,7 +1768,7 @@ textarea {
   align-items: center;
   margin-left: auto;
   font-size: 0.75rem;
-  color: #87714a;
+  color: #678051;
 }
 .stars {
   display: flex;
@@ -1786,7 +1781,7 @@ textarea {
 }
 .review-card > p {
   font-size: 0.875rem;
-  color: #7d6845;
+  color: #77836e;
   line-height: 1.8;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -1818,7 +1813,7 @@ textarea {
 }
 .checkout-heading .eyebrow {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #89927a;
 }
 .checkout-heading p {
   font-size: 0.875rem;
@@ -1849,8 +1844,8 @@ textarea {
 }
 .checkout-summary {
   padding: 28px;
-  background: #fcfaf2;
-  border: 1px solid #f7f1da;
+  background: #f5f7f1;
+  border: 1px solid #e5eadf;
   border-radius: 6px;
   position: sticky;
   top: 120px;
@@ -1861,7 +1856,7 @@ textarea {
   margin-bottom: 22px;
 }
 .checkout-summary h2 > span {
-  color: #7d6845;
+  color: #9aa38e;
   font-size: 0.875rem;
 }
 .summary-items > div {
@@ -1873,7 +1868,7 @@ textarea {
 .summary-items img {
   width: 65px;
   height: 75px;
-  background: #f8f3e0;
+  background: #eaf0e1;
   object-fit: contain;
   border-radius: 4px;
 }
@@ -1889,7 +1884,7 @@ textarea {
   font-size: 0.75rem;
   display: block;
   margin-top: 6px;
-  color: #7d6845;
+  color: #889479;
 }
 .summary-items strong {
   font-size: 0.875rem;
@@ -1897,7 +1892,7 @@ textarea {
   white-space: nowrap;
 }
 .coupon-form {
-  border-top: 1px solid #f3eac8;
+  border-top: 1px solid #dce3d1;
   padding-top: 22px;
   margin-top: 23px;
 }
@@ -1920,7 +1915,7 @@ textarea {
 }
 .coupon-form > small {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #8b967e;
   display: block;
   margin-top: 9px;
 }
@@ -1929,7 +1924,7 @@ textarea {
 }
 .coupon-applied {
   font-size: 0.75rem;
-  color: #6c5a3c;
+  color: #4d7137;
   display: flex;
   gap: 5px;
   align-items: center;
@@ -1956,12 +1951,12 @@ textarea {
   font-weight: 500;
 }
 .totals dt {
-  color: #7d6845;
+  color: #77876b;
 }
 .totals .grand-total {
   padding-top: 18px;
   margin-top: 19px;
-  border-top: 1px solid #f3eac8;
+  border-top: 1px solid #dce3d1;
   font-size: 1.15rem;
   font-weight: 600;
 }
@@ -1970,16 +1965,16 @@ textarea {
 }
 .grand-total small {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #8b977d;
   font-weight: 400;
 }
 .discount-row {
-  color: #7c6744;
+  color: #627d43;
 }
 .shipping-option {
   display: flex;
   align-items: center;
-  border: 1px solid #f5eed1;
+  border: 1px solid #e1e7d8;
   gap: 12px;
   padding: 17px 14px;
   margin-top: 12px;
@@ -1987,8 +1982,8 @@ textarea {
   cursor: pointer;
 }
 .shipping-option.selected {
-  background: #fcf9f0;
-  border-color: #8f774e;
+  background: #f3f6ee;
+  border-color: #6d8558;
 }
 .shipping-option input {
   width: 16px;
@@ -2005,7 +2000,7 @@ textarea {
 }
 .shipping-option small {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #8b967d;
 }
 .shipping-option > strong {
   font-size: 0.875rem;
@@ -2013,12 +2008,12 @@ textarea {
 .demo-payment {
   display: flex;
   gap: 15px;
-  background: #fcfaf2;
+  background: #f5f7ef;
   align-items: center;
 }
 .demo-payment > svg {
   flex: none;
-  color: #7d6845;
+  color: #7c9168;
 }
 .demo-payment h3 {
   font-size: 0.875rem;
@@ -2027,7 +2022,7 @@ textarea {
 }
 .demo-payment p {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #859277;
   margin: 0;
 }
 .checkout-submit {
@@ -2043,7 +2038,7 @@ textarea {
   gap: 7px;
   margin-top: 14px;
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #91a081;
 }
 .checkout-summary > .text-link {
   font-size: 0.75rem;
@@ -2055,8 +2050,8 @@ textarea {
 .order-success > span:first-child {
   width: 56px;
   height: 56px;
-  background: #f8f2dd;
-  color: #655538;
+  background: #e8efde;
+  color: #496b32;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -2064,10 +2059,10 @@ textarea {
 }
 .order-success .eyebrow {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #839471;
 }
 .order-success p {
-  color: #7d6845;
+  color: #8a967c;
   font-size: 0.875rem;
 }
 .order-page,
@@ -2080,7 +2075,7 @@ textarea {
 .account-page > .eyebrow,
 .wishlist-page > .eyebrow {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #8b967e;
 }
 .account-page h1,
 .wishlist-page h1 {
@@ -2100,7 +2095,7 @@ textarea {
   padding: 12px 0;
 }
 .account-tabs .selected {
-  border-bottom: 2px solid #635236;
+  border-bottom: 2px solid #426633;
   font-weight: 600;
 }
 .order-card {
@@ -2111,7 +2106,7 @@ textarea {
 }
 .order-card-heading {
   padding: 20px 25px;
-  background: #fcfaf2;
+  background: #f5f7f0;
   display: flex;
   gap: 23px;
   align-items: center;
@@ -2123,7 +2118,7 @@ textarea {
 .order-card-heading small {
   display: block;
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #8b967e;
   margin-top: 4px;
 }
 .order-card-items {
@@ -2142,12 +2137,12 @@ textarea {
   width: 65px;
   height: 75px;
   object-fit: contain;
-  background: #fbf8ed;
+  background: #f2f5eb;
   border-radius: 3px;
 }
 .order-card-items small {
   display: block;
-  color: #7d6845;
+  color: #8b967d;
   font-size: 0.75rem;
   margin-top: 5px;
 }
@@ -2156,9 +2151,9 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: #f7f1da;
-  color: #756241;
-  border: 1px solid #f3e9c5;
+  background: #e6eddd;
+  color: #567640;
+  border: 1px solid #d9e3cd;
   padding: 4px 9px;
   border-radius: 4px;
   white-space: nowrap;
@@ -2166,7 +2161,7 @@ textarea {
 .status-badge > span {
   height: 4px;
   width: 4px;
-  background: #8a734c;
+  background: #66884e;
   border-radius: 50%;
 }
 .status-cancelled {
@@ -2185,8 +2180,8 @@ textarea {
   color: #537a89;
 }
 .status-delivered {
-  background: #f7f0d9;
-  color: #675639;
+  background: #e3eddb;
+  color: #4b6b35;
 }
 .order-progress {
   display: flex;
@@ -2202,7 +2197,7 @@ textarea {
   height: 1px;
   left: 6%;
   right: 6%;
-  background: #f5eed1;
+  background: #e2e7d8;
 }
 .order-progress > div {
   display: flex;
@@ -2212,24 +2207,24 @@ textarea {
   position: relative;
   background: white;
   padding: 0 20px;
-  color: #7d6845;
+  color: #9ca790;
   font-size: 0.75rem;
 }
 .order-progress > div > span {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #fbf7eb;
+  background: #f1f5e9;
   display: grid;
   place-items: center;
-  border: 1px solid #f5eed1;
+  border: 1px solid #e2e8d7;
 }
 .order-progress > .complete {
-  color: #715e3e;
+  color: #54733c;
 }
 .order-progress > .complete > span {
-  background: #f4ebcb;
-  border-color: #7d6845;
+  background: #dfeacd;
+  border-color: #b3c89b;
 }
 .order-detail-grid {
   display: grid;
@@ -2248,7 +2243,7 @@ textarea {
   width: 80px;
   height: 90px;
   object-fit: contain;
-  background: #fbf7eb;
+  background: #f2f5e9;
   border-radius: 4px;
 }
 .order-item > div {
@@ -2257,12 +2252,12 @@ textarea {
 .order-item small {
   font-size: 0.75rem;
   display: block;
-  color: #7d6845;
+  color: #8e9a80;
   margin-top: 5px;
 }
 .order-detail-grid aside p {
   font-size: 0.875rem;
-  color: #7d6845;
+  color: #859477;
   line-height: 1.9;
   margin-bottom: 0;
 }
@@ -2280,7 +2275,7 @@ textarea {
   font-size: 0.875rem;
 }
 .event-list small {
-  color: #7d6845;
+  color: #8b997c;
   font-size: 0.75rem;
 }
 .cancel-order {
@@ -2311,7 +2306,7 @@ textarea {
 }
 .admin-top .eyebrow {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #83916f;
 }
 .admin-top h1 {
   font-size: 2.5rem;
@@ -2332,17 +2327,17 @@ textarea {
   gap: 7px;
   padding: 14px 0;
   font-size: 0.875rem;
-  color: #7d6845;
+  color: #8a987a;
   border-bottom: 2px solid transparent;
 }
 .admin-tabs .selected {
-  border-bottom-color: #5e4f34;
+  border-bottom-color: #3d6230;
   color: var(--ink);
   font-weight: 600;
 }
 .admin-tabs button > span {
   font-size: 0.75rem;
-  background: #f7f1da;
+  background: #e6eddd;
   padding: 1px 5px;
   border-radius: 3px;
 }
@@ -2366,7 +2361,7 @@ textarea {
   align-items: center;
   justify-content: space-between;
   font-size: 0.875rem;
-  color: #7d6845;
+  color: #849374;
   margin-bottom: 17px;
 }
 .stat-card strong {
@@ -2378,7 +2373,7 @@ textarea {
 }
 .stat-card small {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #8c9a7a;
 }
 .dashboard-grid {
   display: grid;
@@ -2407,7 +2402,7 @@ textarea {
 }
 .chart-key {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #8e9c7d;
 }
 .chart-empty {
   display: flex;
@@ -2417,11 +2412,11 @@ textarea {
   flex-direction: column;
   gap: 8px;
   text-align: center;
-  color: #7d6845;
+  color: #93a082;
 }
 .chart-empty h3 {
   font-size: 1.1rem;
-  color: #8d764e;
+  color: #6b8556;
   margin: 0;
 }
 .chart-empty p {
@@ -2448,13 +2443,13 @@ textarea {
 }
 .bar-value {
   font-size: 0.75rem;
-  color: #917950;
+  color: #6f8859;
 }
 .bar-track {
   height: 160px;
   flex: 1;
   width: min(54px, 100%);
-  background: #fbf8ed;
+  background: #f3f6eb;
   position: relative;
   border-radius: 3px;
 }
@@ -2463,13 +2458,13 @@ textarea {
   left: 0;
   right: 0;
   bottom: 0;
-  background: #907950;
+  background: #6d8b55;
   border-radius: 3px;
   min-height: 4px;
 }
 .revenue-chart small {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #9aa68c;
   white-space: nowrap;
 }
 .low-stock > svg {
@@ -2489,7 +2484,7 @@ textarea {
   width: 42px;
   height: 47px;
   object-fit: contain;
-  background: #fbf7ea;
+  background: #f2f4e9;
 }
 .low-stock button > span {
   flex: 1;
@@ -2513,23 +2508,23 @@ textarea {
 }
 .data-table th {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #90a07d;
   letter-spacing: 0.03em;
   font-weight: 500;
   border-bottom: 1px solid var(--line);
   padding: 12px 13px;
-  background: #fcfaf2;
+  background: #f7f9f2;
   white-space: nowrap;
 }
 .data-table td {
   padding: 17px 13px;
-  border-bottom: 1px solid #faf5e6;
+  border-bottom: 1px solid #edf0e8;
   white-space: nowrap;
 }
 .data-table small {
   display: block;
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #97a486;
   margin-top: 5px;
 }
 .data-table td select {
@@ -2548,7 +2543,7 @@ textarea {
 .table-product img {
   width: 47px;
   height: 54px;
-  background: #fbf9ee;
+  background: #f4f6ec;
   border-radius: 3px;
   object-fit: contain;
 }
@@ -2568,14 +2563,14 @@ textarea {
 }
 .visibility {
   font-size: 0.75rem;
-  background: #fbf7eb;
-  color: #7d6845;
+  background: #f0f1ed;
+  color: #939e89;
   padding: 4px 9px;
   border-radius: 3px;
 }
 .visibility.live {
-  background: #f8f2dc;
-  color: #87714b;
+  background: #e7efdd;
+  color: #68844e;
 }
 .archived-row {
   opacity: 0.6;
@@ -2594,7 +2589,7 @@ textarea {
   justify-content: center;
   flex-direction: column;
   gap: 9px;
-  color: #7d6845;
+  color: #92a180;
   font-size: 0.875rem;
 }
 .empty-table p {
@@ -2615,8 +2610,8 @@ textarea {
   height: 34px;
   display: grid;
   place-items: center;
-  background: #faf5e6;
-  color: #8f774e;
+  background: #eef4e4;
+  color: #6e8954;
   border-radius: 50%;
   flex: none;
 }
@@ -2629,17 +2624,17 @@ textarea {
 }
 .activity-list p {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #8b9b79;
   margin: 4px 0;
 }
 .activity-list small {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #9eaa90;
 }
 .activity-list time {
   font-size: 0.75rem;
   white-space: nowrap;
-  color: #7d6845;
+  color: #9eaa90;
 }
 .product-editor {
   gap: 15px;
@@ -2653,7 +2648,7 @@ textarea {
 }
 .story-hero .eyebrow {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #8d9a7c;
 }
 .story-hero h1 {
   font-size: clamp(2.5rem, 4.2vw, 4.2rem);
@@ -2662,11 +2657,11 @@ textarea {
 .story-hero h1 em {
   font-family: Georgia, serif;
   font-weight: 400;
-  color: #7d6845;
+  color: #7d8d65;
 }
 .story-hero > p {
   font-size: 0.95rem;
-  color: #7d6845;
+  color: #879677;
   line-height: 1.9;
   margin: 25px auto 35px;
 }
@@ -2686,14 +2681,14 @@ textarea {
 }
 .story-copy > .eyebrow {
   grid-column: 1/-1;
-  color: #7d6845;
+  color: #91a17d;
   font-size: 0.75rem;
 }
 .story-copy h2 {
   font-size: 2.8rem;
 }
 .story-copy p {
-  color: #7d6845;
+  color: #7d8f6a;
   font-size: 0.9rem;
   line-height: 1.9;
 }
@@ -2712,13 +2707,13 @@ textarea {
 }
 .story-values svg {
   margin-bottom: 20px;
-  color: #7d6845;
+  color: #82976d;
 }
 .story-values h3 {
   font-size: 1.2rem;
 }
 .story-values p {
-  color: #7d6845;
+  color: #8a9a78;
   font-size: 0.875rem;
   line-height: 1.8;
 }
@@ -2729,7 +2724,7 @@ textarea {
 }
 .help-page .eyebrow {
   font-size: 0.75rem;
-  color: #7d6845;
+  color: #93a17f;
 }
 .help-page > p {
   max-width: 700px;
@@ -2748,7 +2743,7 @@ textarea {
 }
 .help-detail p {
   font-size: 0.875rem;
-  color: #7d6845;
+  color: #81936f;
   line-height: 1.9;
   padding-top: 16px;
   margin: 0;
@@ -2874,7 +2869,7 @@ textarea {
     bottom: 25px;
   }
   .hero-shade {
-    background: linear-gradient(90deg, #fff4b8f5, #fff0b4db 55%, #f8e7aa30);
+    background: linear-gradient(90deg, #0b2528e8, #1434359c 55%, #19373805);
   }
   .note-end {
     display: none;
@@ -3072,8 +3067,8 @@ textarea {
   }
   .hero-shade {
     background:
-      linear-gradient(90deg, #fff4b8f5, #fff0b4db 75%),
-      linear-gradient(0deg, #f7e7a099, transparent 65%);
+      linear-gradient(90deg, #102b2cde, #183e3b73 75%),
+      linear-gradient(0deg, #102e269e, transparent 65%);
   }
   .hero h1 {
     font-size: 4.7rem;
@@ -3335,7 +3330,7 @@ textarea {
   .footer-grid > div:first-child {
     grid-column: 1/-1;
     padding-bottom: 20px;
-    border-bottom: 1px solid #6a583a;
+    border-bottom: 1px solid #436148;
   }
   .footer-grid > div > p {
     font-size: 0.75rem;
