@@ -8,7 +8,7 @@ Connect the final pipeline to the supplied exercises: Python webdriver.Chrome/fi
 
 The final Docker build uses the storefront's Dockerfiles. The separate Docker assignment's docker commit and Apache welcome-page exercise does not replace this application. Its PDF submission and Assignment 1's test-case PDF/browser recording should not be presented as extra final-project stages.
 
-The Minikube setup must pass a new full rehearsal. The earlier K3s console log cannot establish that Minikube is working. Complete the initial Minikube downloads before recording or presenting the incremental pipeline.
+Complete the initial Minikube installation before recording or presenting the incremental pipeline. Use a successful Minikube run as rehearsal evidence, and capture a fresh main-branch webhook run for the submission.
 
 ## Before recording
 
@@ -16,6 +16,8 @@ The Minikube setup must pass a new full rehearsal. The earlier K3s console log c
 - Configure the release job for main and save the environment settings described in README.md. Main runs all eight stages automatically.
 - Keep Jenkins, the GitHub webhook delivery page, Docker Hub, the EC2 instance and both deployed storefront URLs available.
 - Use sample customer details and keep credential screens out of the recording.
+
+Start recording before committing to main or merging a pull request. Show the new commit in GitHub, then switch to Jenkins and show the GitHub push build cause and matching checkout commit. Let the webhook start the recorded run automatically.
 
 ## Recording sequence
 
@@ -36,7 +38,7 @@ Record the actual execution. Fix failed stages and record a successful run. Veri
 
 ## Live presentation
 
-Explain the architecture while the incremental pipeline runs. Show the trigger and progressing stages, the deployed storefront and pod replacement. Leave time for questions within seven minutes, followed by seven minutes of viva. Keep the submitted recording available as supporting evidence if a live download is slow.
+The instructor confirmed a live demonstration followed by viva, with no slides required. Explain the architecture while the incremental pipeline runs. Show the trigger and progressing stages, the deployed storefront and pod replacement. Leave time for questions within seven minutes, followed by seven minutes of viva. Keep the submitted recording available as supporting evidence if a live download is slow.
 
 ## Viva preparation
 
